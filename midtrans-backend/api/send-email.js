@@ -1,5 +1,7 @@
 const nodemailer = require('nodemailer');
 const { renderEmailTemplate } = require('../lib/email-templates');
+const { hasFirestore, verifyUser, isAdminUser } = require('../lib/firebase');
+const { consume } = require('../lib/rate-limit');
 
 module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') {
@@ -32,6 +34,21 @@ module.exports = async function handler(req, res) {
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
       return res.status(400).json({ error: 'Alamat email tujuan tidak valid.' });
+    }
+
+    const user = await verifyUser(req);
+    if (!user) {
+      return res.status(401).json({ error: 'Silakan masuk terlebih dahulu.' });
+    }
+
+    // Pelanggan hanya boleh mengirim ke emailnya sendiri.
+    if (!(await isAdminUser(user.uid))) {
+      if (recipient !== String(user.email || '').toLowerCase()) {
+        return res.status(403).json({ error: 'Email tujuan tidak diizinkan.' });
+      }
+      if (hasFirestore() && !(await consume('email', user.uid))) {
+        return res.status(429).json({ error: 'Terlalu banyak email. Coba lagi nanti.' });
+      }
     }
 
     const rendered = renderEmailTemplate(template, { ...data, email: data.email || recipient });

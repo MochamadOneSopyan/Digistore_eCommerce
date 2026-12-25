@@ -2,23 +2,30 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:digistore/core/services/email_service.dart';
+import 'package:digistore/features/auth/data/auth_repository.dart';
 import 'package:digistore/features/checkout/data/midtrans_service.dart';
 import 'package:digistore/features/checkout/data/shipping_service.dart';
 import 'package:digistore/features/orders/domain/order_model.dart';
+import 'package:digistore/features/orders/domain/stock_calculator.dart';
 
 final orderRepositoryProvider = Provider<OrderRepository>((ref) {
   return OrderRepository(
     auth: FirebaseAuth.instance,
     firestore: FirebaseFirestore.instance,
     emailService: ref.watch(emailServiceProvider),
+    midtransService: ref.watch(midtransServiceProvider),
   );
 });
 
-final userOrdersProvider = StreamProvider<List<OrderModel>>((ref) {
+final userOrdersProvider =
+    StreamProvider.autoDispose<List<OrderModel>>((ref) {
+  ref.watch(currentUidProvider);
   return ref.watch(orderRepositoryProvider).getUserOrders();
 });
 
-final allOrdersProvider = StreamProvider<List<OrderModel>>((ref) {
+final allOrdersProvider =
+    StreamProvider.autoDispose<List<OrderModel>>((ref) {
+  ref.watch(currentUidProvider);
   return ref.watch(orderRepositoryProvider).getAllOrders();
 });
 
@@ -26,12 +33,16 @@ class OrderRepository {
   final FirebaseAuth auth;
   final FirebaseFirestore firestore;
   final EmailService? emailService;
+  final MidtransService? midtransService;
   final Set<String> _autoCancellingIds = {};
+
+  static const String _waiting = 'Menunggu Pembayaran';
 
   OrderRepository({
     required this.auth,
     required this.firestore,
     this.emailService,
+    this.midtransService,
   });
 
   Stream<List<OrderModel>> getUserOrders() {
@@ -62,7 +73,7 @@ class OrderRepository {
 
     for (final order in list) {
       if (order.isPaymentExpired(now: now)) {
-        _autoCancelExpiredOrder(order.id);
+        autoCancelExpiredOrder(order);
       }
     }
 
@@ -78,16 +89,29 @@ class OrderRepository {
 
   /// Otomatis membatalkan pesanan yang belum dibayar melewati 24 jam
   /// dan mengembalikan stok produk ke Firestore.
-  Future<void> _autoCancelExpiredOrder(String orderId) async {
+  ///
+  /// Status Midtrans dicek lebih dulu. Jika sudah dibayar pesanan diproses,
+  /// dan jika statusnya tidak bisa dicek pesanan dibiarkan apa adanya.
+  Future<void> autoCancelExpiredOrder(OrderModel order) async {
+    final orderId = order.id;
     if (_autoCancellingIds.contains(orderId)) return;
     _autoCancellingIds.add(orderId);
     try {
+      final payment = await midtransService?.getTransactionStatus(
+        order.orderNumber,
+      );
+      if (payment == null) return;
+      if (payment.toOrderStatus() != _waiting) {
+        await syncMidtransStatus(orderId: orderId, status: payment);
+        return;
+      }
       await _updateStatusWithStockCheck(
         orderId: orderId,
         newStatus: 'Dibatalkan',
         extraFields: {
           'cancelReason': 'Batas waktu pembayaran 24 jam berakhir',
         },
+        onlyIfWaiting: true,
       );
     } catch (_) {
       // Diabaikan agar stream daftar pesanan tidak terganggu
@@ -103,6 +127,8 @@ class OrderRepository {
     required MidtransTransactionStatus status,
   }) async {
     final mappedStatus = status.toOrderStatus();
+    if (status.syncedByServer) return mappedStatus;
+
     await _updateStatusWithStockCheck(
       orderId: orderId,
       newStatus: mappedStatus,
@@ -110,15 +136,32 @@ class OrderRepository {
         if (status.paymentType != null) 'paymentMethod': status.paymentType,
         'midtransTransactionStatus': status.transactionStatus,
       },
+      onlyIfWaiting: true,
     );
     return mappedStatus;
   }
 
   /// Membatalkan pesanan yang masih menunggu pembayaran dan mengembalikan stok produk.
   Future<void> cancelOrderAndRestoreStock(String orderId) async {
+    final snap = await firestore.collection('orders').doc(orderId).get();
+    final orderNumber = snap.data()?['orderNumber'] as String?;
+    if (orderNumber != null) {
+      MidtransTransactionStatus? payment;
+      try {
+        payment = await midtransService?.getTransactionStatus(orderNumber);
+      } catch (_) {
+        // Pembatalan tetap boleh saat status pembayaran tidak bisa dicek
+      }
+      if (payment != null && payment.toOrderStatus() == 'Diproses') {
+        await syncMidtransStatus(orderId: orderId, status: payment);
+        throw 'Pesanan ini sudah dibayar.';
+      }
+    }
+
     await _updateStatusWithStockCheck(
       orderId: orderId,
       newStatus: 'Dibatalkan',
+      onlyIfWaiting: true,
     );
   }
 
@@ -197,11 +240,13 @@ class OrderRepository {
     required String orderId,
     required String newStatus,
     Map<String, dynamic> extraFields = const {},
+    bool onlyIfWaiting = false,
   }) async {
     final orderRef = firestore.collection('orders').doc(orderId);
     Map<String, dynamic>? emailPayload;
 
     await firestore.runTransaction((transaction) async {
+      emailPayload = null;
       final orderSnap = await transaction.get(orderRef);
       if (!orderSnap.exists || orderSnap.data() == null) {
         throw 'Pesanan tidak ditemukan.';
@@ -209,6 +254,10 @@ class OrderRepository {
 
       final orderData = orderSnap.data()!;
       final currentStatus = orderData['status'] as String? ?? '';
+      // Status dari pembayaran tidak boleh memundurkan pesanan yang sudah
+      // diproses, dikirim, selesai, atau dibatalkan.
+      if (onlyIfWaiting && currentStatus != _waiting) return;
+
       final alreadyRestored = orderData['stockRestored'] as bool? ?? false;
       final shouldRestore = newStatus == 'Dibatalkan' && !alreadyRestored;
 
@@ -226,28 +275,38 @@ class OrderRepository {
       }
 
       // Kumpulkan seluruh operasi baca produk sebelum melakukan write apa pun
-      final stockUpdates = <DocumentReference<Map<String, dynamic>>, int>{};
+      final stockUpdates =
+          <DocumentReference<Map<String, dynamic>>, Map<String, dynamic>>{};
       if (shouldRestore) {
-        final rawItems = orderData['items'] as List<dynamic>? ?? [];
-        for (final raw in rawItems) {
+        final changesByProduct = <String, List<StockChange>>{};
+        for (final raw in orderData['items'] as List<dynamic>? ?? []) {
           if (raw is! Map) continue;
           final productId = raw['productId']?.toString() ?? '';
           final qty = (raw['quantity'] as num?)?.toInt() ?? 0;
           if (productId.isEmpty || qty <= 0) continue;
+          changesByProduct.putIfAbsent(productId, () => []).add(
+            (variant: raw['variant']?.toString() ?? '', delta: qty),
+          );
+        }
 
-          final productRef = firestore.collection('products').doc(productId);
-          final productSnap = await transaction.get(productRef);
-          if (productSnap.exists && productSnap.data() != null) {
-            final currentStock =
-                (productSnap.data()!['stock'] as num?)?.toInt() ?? 0;
-            final pendingIncrement = stockUpdates[productRef] ?? currentStock;
-            stockUpdates[productRef] = pendingIncrement + qty;
-          }
+        for (final entry in changesByProduct.entries) {
+          final productRef = firestore.collection('products').doc(entry.key);
+          final product = (await transaction.get(productRef)).data();
+          if (product == null) continue;
+          stockUpdates[productRef] = applyStockChanges(
+            product,
+            entry.value,
+            // Pesanan lama tidak mengurangi stok warna saat dibuat.
+            trackVariants: orderData['variantStockTracked'] == true,
+          );
         }
       }
 
       for (final entry in stockUpdates.entries) {
-        transaction.update(entry.key, {'stock': entry.value});
+        transaction.update(entry.key, {
+          ...entry.value,
+          'lastStockOrderId': orderId,
+        });
       }
 
       final statusChanged = currentStatus != newStatus;

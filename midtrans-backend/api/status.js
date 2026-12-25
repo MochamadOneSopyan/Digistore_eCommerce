@@ -1,3 +1,7 @@
+const { hasFirestore } = require('../lib/firebase');
+const { syncOrder } = require('../lib/orders');
+const midtrans = require('../lib/midtrans');
+
 module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') {
     return res.status(200).end();
@@ -7,10 +11,7 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed. Gunakan GET.' });
   }
 
-  const serverKey = (process.env.MIDTRANS_SERVER_KEY || '').trim();
-  const isProduction = (process.env.MIDTRANS_IS_PRODUCTION || 'false').toLowerCase() === 'true';
-
-  if (!serverKey) {
+  if (!midtrans.serverKey()) {
     return res.status(500).json({ error: 'MIDTRANS_SERVER_KEY belum diatur di Environment Variables Vercel.' });
   }
 
@@ -20,21 +21,9 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const statusUrl = isProduction
-      ? `https://api.midtrans.com/v2/${encodeURIComponent(orderId)}/status`
-      : `https://api.sandbox.midtrans.com/v2/${encodeURIComponent(orderId)}/status`;
+    const { ok, notFound, httpStatus, data } = await midtrans.fetchStatus(orderId);
 
-    const authHeader = 'Basic ' + Buffer.from(`${serverKey}:`).toString('base64');
-
-    const response = await fetch(statusUrl, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Authorization: authHeader,
-      },
-    });
-
-    if (response.status === 404) {
+    if (notFound) {
       return res.status(200).json({
         order_id: orderId,
         transaction_status: 'pending',
@@ -42,9 +31,18 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    const data = await response.json();
-    if (!response.ok) {
-      return res.status(response.status).json(data);
+    if (!ok) {
+      return res.status(httpStatus).json(data);
+    }
+
+    // `synced` memberi tahu aplikasi bahwa pesanan sudah diperbarui server.
+    let synced = false;
+    if (hasFirestore() && data.order_id) {
+      try {
+        synced = await syncOrder(data);
+      } catch (err) {
+        console.error('status sync error:', err);
+      }
     }
 
     return res.status(200).json({
@@ -53,6 +51,7 @@ module.exports = async function handler(req, res) {
       payment_type: data.payment_type || null,
       fraud_status: data.fraud_status || null,
       status_message: data.status_message || null,
+      synced,
     });
   } catch (err) {
     console.error('status error:', err);

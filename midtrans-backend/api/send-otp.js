@@ -1,6 +1,8 @@
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const { renderEmailTemplate } = require('../lib/email-templates');
+const { hasFirestore } = require('../lib/firebase');
+const { consume, clientIp } = require('../lib/rate-limit');
 
 const OTP_TTL_MS = 10 * 60 * 1000; // 10 menit
 
@@ -8,7 +10,6 @@ function getOtpSecret() {
   return (
     process.env.OTP_SECRET ||
     process.env.GMAIL_APP_PASSWORD ||
-    process.env.MIDTRANS_SERVER_KEY ||
     ''
   ).trim();
 }
@@ -53,6 +54,17 @@ module.exports = async function handler(req, res) {
 
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       return res.status(400).json({ error: 'Alamat email tidak valid.' });
+    }
+
+    if (hasFirestore()) {
+      const allowed =
+        (await consume('otpSendIp', clientIp(req))) &&
+        (await consume('otpSend', `signup|${cleanEmail}`));
+      if (!allowed) {
+        return res.status(429).json({
+          error: 'Terlalu banyak permintaan kode OTP. Coba lagi dalam satu jam.',
+        });
+      }
     }
 
     const otp = crypto.randomInt(100000, 1000000).toString();

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -21,12 +22,14 @@ class EmailService {
     if (cleanEmail.isEmpty || !cleanEmail.contains('@')) return;
 
     try {
+      final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
       await http
           .post(
             Uri.parse(_endpoint),
-            headers: const {
+            headers: {
               'Accept': 'application/json',
               'Content-Type': 'application/json',
+              if (idToken != null) 'Authorization': 'Bearer $idToken',
             },
             body: jsonEncode({
               'template': template,

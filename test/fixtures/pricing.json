@@ -1,0 +1,1825 @@
+{
+ "prices": [
+  {
+   "product": {
+    "price": 1000,
+    "discountPrice": 900,
+    "category": "Smartphone",
+    "capacities": [
+     "256 GB",
+     "512 GB"
+    ],
+    "capacityPriceOffsets": {
+     "256 GB": -50,
+     "512 GB": 0
+    }
+   },
+   "label": "Hitam • 256 GB",
+   "expected": 850
+  },
+  {
+   "product": {
+    "price": 1000,
+    "discountPrice": 900,
+    "category": "Smartphone",
+    "capacities": [
+     "256 GB",
+     "512 GB"
+    ],
+    "capacityPriceOffsets": {
+     "256 GB": -50,
+     "512 GB": 0
+    }
+   },
+   "label": "Hitam • 512 GB",
+   "expected": 900
+  },
+  {
+   "product": {
+    "price": 1000,
+    "discountPrice": 900,
+    "category": "Smartphone",
+    "capacities": [
+     "256 GB",
+     "512 GB"
+    ],
+    "capacityPriceOffsets": {
+     "256 GB": -50,
+     "512 GB": 0
+    }
+   },
+   "label": "Hitam • 1 TB",
+   "expected": 900
+  },
+  {
+   "product": {
+    "price": 1000,
+    "discountPrice": 900,
+    "category": "Smartphone",
+    "capacities": [
+     "256 GB",
+     "512 GB"
+    ],
+    "capacityPriceOffsets": {
+     "256 GB": -50,
+     "512 GB": 0
+    }
+   },
+   "label": "Hitam",
+   "expected": 900
+  },
+  {
+   "product": {
+    "price": 1000,
+    "discountPrice": 900,
+    "category": "Smartphone",
+    "capacities": [
+     "256 GB",
+     "512 GB"
+    ],
+    "capacityPriceOffsets": {
+     "256 GB": -50,
+     "512 GB": 0
+    }
+   },
+   "label": "Default",
+   "expected": 900
+  },
+  {
+   "product": {
+    "price": 1000,
+    "discountPrice": 900,
+    "category": "Smartphone",
+    "capacities": [
+     "256 GB",
+     "512 GB"
+    ],
+    "capacityPriceOffsets": {
+     "256 GB": -50,
+     "512 GB": 0
+    }
+   },
+   "label": "128 GB",
+   "expected": 900
+  },
+  {
+   "product": {
+    "price": 1000,
+    "discountPrice": 900,
+    "category": "Smartphone",
+    "capacities": [
+     "256 GB",
+     "512 GB"
+    ],
+    "capacityPriceOffsets": {
+     "256 GB": -50,
+     "512 GB": 0
+    }
+   },
+   "label": "",
+   "expected": 900
+  },
+  {
+   "product": {
+    "price": 20000000,
+    "category": "Laptop"
+   },
+   "label": "Hitam • 256 GB",
+   "expected": 20000000
+  },
+  {
+   "product": {
+    "price": 20000000,
+    "category": "Laptop"
+   },
+   "label": "Hitam • 512 GB",
+   "expected": 23000000
+  },
+  {
+   "product": {
+    "price": 20000000,
+    "category": "Laptop"
+   },
+   "label": "Hitam • 1 TB",
+   "expected": 27000000
+  },
+  {
+   "product": {
+    "price": 20000000,
+    "category": "Laptop"
+   },
+   "label": "Hitam",
+   "expected": 20000000
+  },
+  {
+   "product": {
+    "price": 20000000,
+    "category": "Laptop"
+   },
+   "label": "Default",
+   "expected": 20000000
+  },
+  {
+   "product": {
+    "price": 20000000,
+    "category": "Laptop"
+   },
+   "label": "128 GB",
+   "expected": 20000000
+  },
+  {
+   "product": {
+    "price": 20000000,
+    "category": "Laptop"
+   },
+   "label": "",
+   "expected": 20000000
+  },
+  {
+   "product": {
+    "price": 9000000,
+    "discountPrice": null,
+    "category": "Tablet",
+    "capacities": [
+     "256 GB",
+     "1 TB"
+    ]
+   },
+   "label": "Hitam • 256 GB",
+   "expected": 9000000
+  },
+  {
+   "product": {
+    "price": 9000000,
+    "discountPrice": null,
+    "category": "Tablet",
+    "capacities": [
+     "256 GB",
+     "1 TB"
+    ]
+   },
+   "label": "Hitam • 512 GB",
+   "expected": 9000000
+  },
+  {
+   "product": {
+    "price": 9000000,
+    "discountPrice": null,
+    "category": "Tablet",
+    "capacities": [
+     "256 GB",
+     "1 TB"
+    ]
+   },
+   "label": "Hitam • 1 TB",
+   "expected": 16000000
+  },
+  {
+   "product": {
+    "price": 9000000,
+    "discountPrice": null,
+    "category": "Tablet",
+    "capacities": [
+     "256 GB",
+     "1 TB"
+    ]
+   },
+   "label": "Hitam",
+   "expected": 9000000
+  },
+  {
+   "product": {
+    "price": 9000000,
+    "discountPrice": null,
+    "category": "Tablet",
+    "capacities": [
+     "256 GB",
+     "1 TB"
+    ]
+   },
+   "label": "Default",
+   "expected": 9000000
+  },
+  {
+   "product": {
+    "price": 9000000,
+    "discountPrice": null,
+    "category": "Tablet",
+    "capacities": [
+     "256 GB",
+     "1 TB"
+    ]
+   },
+   "label": "128 GB",
+   "expected": 9000000
+  },
+  {
+   "product": {
+    "price": 9000000,
+    "discountPrice": null,
+    "category": "Tablet",
+    "capacities": [
+     "256 GB",
+     "1 TB"
+    ]
+   },
+   "label": "",
+   "expected": 9000000
+  },
+  {
+   "product": {
+    "price": 5000000,
+    "category": "Smartphone",
+    "variants": [
+     "Hitam"
+    ]
+   },
+   "label": "Hitam • 256 GB",
+   "expected": 7000000
+  },
+  {
+   "product": {
+    "price": 5000000,
+    "category": "Smartphone",
+    "variants": [
+     "Hitam"
+    ]
+   },
+   "label": "Hitam • 512 GB",
+   "expected": 10000000
+  },
+  {
+   "product": {
+    "price": 5000000,
+    "category": "Smartphone",
+    "variants": [
+     "Hitam"
+    ]
+   },
+   "label": "Hitam • 1 TB",
+   "expected": 5000000
+  },
+  {
+   "product": {
+    "price": 5000000,
+    "category": "Smartphone",
+    "variants": [
+     "Hitam"
+    ]
+   },
+   "label": "Hitam",
+   "expected": 5000000
+  },
+  {
+   "product": {
+    "price": 5000000,
+    "category": "Smartphone",
+    "variants": [
+     "Hitam"
+    ]
+   },
+   "label": "Default",
+   "expected": 5000000
+  },
+  {
+   "product": {
+    "price": 5000000,
+    "category": "Smartphone",
+    "variants": [
+     "Hitam"
+    ]
+   },
+   "label": "128 GB",
+   "expected": 5000000
+  },
+  {
+   "product": {
+    "price": 5000000,
+    "category": "Smartphone",
+    "variants": [
+     "Hitam"
+    ]
+   },
+   "label": "",
+   "expected": 5000000
+  }
+ ],
+ "ships": [
+  {
+   "courier": "JNE_REG",
+   "lat": null,
+   "lng": null,
+   "expected": 12000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.605392,
+   "lng": 104.447153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.785392000000001,
+   "lng": 108.527153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.955392000000001,
+   "lng": 107.67715299999999,
+   "expected": 76000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.135392,
+   "lng": 106.827153,
+   "expected": 70000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.305392,
+   "lng": 105.977153,
+   "expected": 60000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.475392,
+   "lng": 105.12715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.655392000000001,
+   "lng": 109.20715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.825392000000001,
+   "lng": 108.357153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.0053920000000005,
+   "lng": 107.507153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.175392,
+   "lng": 106.657153,
+   "expected": 21000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.345392,
+   "lng": 105.807153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.525392,
+   "lng": 104.95715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.695392,
+   "lng": 109.03715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -4.875392000000001,
+   "lng": 108.187153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.0453920000000005,
+   "lng": 107.337153,
+   "expected": 41000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.2153920000000005,
+   "lng": 106.48715299999999,
+   "expected": 73000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.395392,
+   "lng": 105.637153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.565392,
+   "lng": 104.78715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -4.745392000000001,
+   "lng": 108.867153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.915392000000001,
+   "lng": 108.017153,
+   "expected": 79000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.085392000000001,
+   "lng": 107.167153,
+   "expected": 66000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.265392,
+   "lng": 106.31715299999999,
+   "expected": 70000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.435392,
+   "lng": 105.467153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.605392,
+   "lng": 104.617153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.785392000000001,
+   "lng": 108.697153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.955392000000001,
+   "lng": 107.84715299999999,
+   "expected": 83000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.135392,
+   "lng": 106.997153,
+   "expected": 71000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.305392,
+   "lng": 106.14715299999999,
+   "expected": 50000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.475392,
+   "lng": 105.297153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.655392000000001,
+   "lng": 104.447153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.825392000000001,
+   "lng": 108.527153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.0053920000000005,
+   "lng": 107.67715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.175392,
+   "lng": 106.827153,
+   "expected": 12000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.345392,
+   "lng": 105.977153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.525392,
+   "lng": 105.12715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.695392,
+   "lng": 109.20715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -4.875392000000001,
+   "lng": 108.357153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -6.0453920000000005,
+   "lng": 107.507153,
+   "expected": 50000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -7.2153920000000005,
+   "lng": 106.657153,
+   "expected": 71000
+  },
+  {
+   "courier": "JNE_REG",
+   "lat": -5.395392,
+   "lng": 105.807153,
+   "expected": 83000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": null,
+   "lng": null,
+   "expected": 22000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.605392,
+   "lng": 104.447153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.785392000000001,
+   "lng": 108.527153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.955392000000001,
+   "lng": 107.67715299999999,
+   "expected": 124000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.135392,
+   "lng": 106.827153,
+   "expected": 115000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.305392,
+   "lng": 105.977153,
+   "expected": 98000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.475392,
+   "lng": 105.12715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.655392000000001,
+   "lng": 109.20715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.825392000000001,
+   "lng": 108.357153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.0053920000000005,
+   "lng": 107.507153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.175392,
+   "lng": 106.657153,
+   "expected": 37000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.345392,
+   "lng": 105.807153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.525392,
+   "lng": 104.95715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.695392,
+   "lng": 109.03715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -4.875392000000001,
+   "lng": 108.187153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.0453920000000005,
+   "lng": 107.337153,
+   "expected": 69000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.2153920000000005,
+   "lng": 106.48715299999999,
+   "expected": 119000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.395392,
+   "lng": 105.637153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.565392,
+   "lng": 104.78715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -4.745392000000001,
+   "lng": 108.867153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.915392000000001,
+   "lng": 108.017153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.085392000000001,
+   "lng": 107.167153,
+   "expected": 108000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.265392,
+   "lng": 106.31715299999999,
+   "expected": 115000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.435392,
+   "lng": 105.467153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.605392,
+   "lng": 104.617153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.785392000000001,
+   "lng": 108.697153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.955392000000001,
+   "lng": 107.84715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.135392,
+   "lng": 106.997153,
+   "expected": 116000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.305392,
+   "lng": 106.14715299999999,
+   "expected": 83000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.475392,
+   "lng": 105.297153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.655392000000001,
+   "lng": 104.447153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.825392000000001,
+   "lng": 108.527153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.0053920000000005,
+   "lng": 107.67715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.175392,
+   "lng": 106.827153,
+   "expected": 22000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.345392,
+   "lng": 105.977153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.525392,
+   "lng": 105.12715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.695392,
+   "lng": 109.20715299999999,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -4.875392000000001,
+   "lng": 108.357153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -6.0453920000000005,
+   "lng": 107.507153,
+   "expected": 83000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -7.2153920000000005,
+   "lng": 106.657153,
+   "expected": 116000
+  },
+  {
+   "courier": "JNE_YES",
+   "lat": -5.395392,
+   "lng": 105.807153,
+   "expected": 130000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": null,
+   "lng": null,
+   "expected": 13000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.605392,
+   "lng": 104.447153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.785392000000001,
+   "lng": 108.527153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.955392000000001,
+   "lng": 107.67715299999999,
+   "expected": 77000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.135392,
+   "lng": 106.827153,
+   "expected": 71000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.305392,
+   "lng": 105.977153,
+   "expected": 61000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.475392,
+   "lng": 105.12715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.655392000000001,
+   "lng": 109.20715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.825392000000001,
+   "lng": 108.357153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.0053920000000005,
+   "lng": 107.507153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.175392,
+   "lng": 106.657153,
+   "expected": 22000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.345392,
+   "lng": 105.807153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.525392,
+   "lng": 104.95715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.695392,
+   "lng": 109.03715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -4.875392000000001,
+   "lng": 108.187153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.0453920000000005,
+   "lng": 107.337153,
+   "expected": 42000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.2153920000000005,
+   "lng": 106.48715299999999,
+   "expected": 74000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.395392,
+   "lng": 105.637153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.565392,
+   "lng": 104.78715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -4.745392000000001,
+   "lng": 108.867153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.915392000000001,
+   "lng": 108.017153,
+   "expected": 80000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.085392000000001,
+   "lng": 107.167153,
+   "expected": 67000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.265392,
+   "lng": 106.31715299999999,
+   "expected": 71000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.435392,
+   "lng": 105.467153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.605392,
+   "lng": 104.617153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.785392000000001,
+   "lng": 108.697153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.955392000000001,
+   "lng": 107.84715299999999,
+   "expected": 84000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.135392,
+   "lng": 106.997153,
+   "expected": 72000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.305392,
+   "lng": 106.14715299999999,
+   "expected": 51000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.475392,
+   "lng": 105.297153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.655392000000001,
+   "lng": 104.447153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.825392000000001,
+   "lng": 108.527153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.0053920000000005,
+   "lng": 107.67715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.175392,
+   "lng": 106.827153,
+   "expected": 13000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.345392,
+   "lng": 105.977153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.525392,
+   "lng": 105.12715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.695392,
+   "lng": 109.20715299999999,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -4.875392000000001,
+   "lng": 108.357153,
+   "expected": 85000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -6.0453920000000005,
+   "lng": 107.507153,
+   "expected": 51000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -7.2153920000000005,
+   "lng": 106.657153,
+   "expected": 72000
+  },
+  {
+   "courier": "JNT_EXP",
+   "lat": -5.395392,
+   "lng": 105.807153,
+   "expected": 84000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": null,
+   "lng": null,
+   "expected": 11000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.605392,
+   "lng": 104.447153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.785392000000001,
+   "lng": 108.527153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.955392000000001,
+   "lng": 107.67715299999999,
+   "expected": 69000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.135392,
+   "lng": 106.827153,
+   "expected": 63000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.305392,
+   "lng": 105.977153,
+   "expected": 54000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.475392,
+   "lng": 105.12715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.655392000000001,
+   "lng": 109.20715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.825392000000001,
+   "lng": 108.357153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.0053920000000005,
+   "lng": 107.507153,
+   "expected": 79000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.175392,
+   "lng": 106.657153,
+   "expected": 19000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.345392,
+   "lng": 105.807153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.525392,
+   "lng": 104.95715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.695392,
+   "lng": 109.03715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -4.875392000000001,
+   "lng": 108.187153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.0453920000000005,
+   "lng": 107.337153,
+   "expected": 37000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.2153920000000005,
+   "lng": 106.48715299999999,
+   "expected": 66000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.395392,
+   "lng": 105.637153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.565392,
+   "lng": 104.78715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -4.745392000000001,
+   "lng": 108.867153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.915392000000001,
+   "lng": 108.017153,
+   "expected": 72000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.085392000000001,
+   "lng": 107.167153,
+   "expected": 60000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.265392,
+   "lng": 106.31715299999999,
+   "expected": 63000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.435392,
+   "lng": 105.467153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.605392,
+   "lng": 104.617153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.785392000000001,
+   "lng": 108.697153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.955392000000001,
+   "lng": 107.84715299999999,
+   "expected": 75000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.135392,
+   "lng": 106.997153,
+   "expected": 64000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.305392,
+   "lng": 106.14715299999999,
+   "expected": 45000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.475392,
+   "lng": 105.297153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.655392000000001,
+   "lng": 104.447153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.825392000000001,
+   "lng": 108.527153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.0053920000000005,
+   "lng": 107.67715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.175392,
+   "lng": 106.827153,
+   "expected": 11000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.345392,
+   "lng": 105.977153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.525392,
+   "lng": 105.12715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.695392,
+   "lng": 109.20715299999999,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -4.875392000000001,
+   "lng": 108.357153,
+   "expected": 80000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -6.0453920000000005,
+   "lng": 107.507153,
+   "expected": 45000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -7.2153920000000005,
+   "lng": 106.657153,
+   "expected": 64000
+  },
+  {
+   "courier": "SCP_REG",
+   "lat": -5.395392,
+   "lng": 105.807153,
+   "expected": 75000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": null,
+   "lng": null,
+   "expected": 20000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.605392,
+   "lng": 104.447153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.785392000000001,
+   "lng": 108.527153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.955392000000001,
+   "lng": 107.67715299999999,
+   "expected": 148000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.135392,
+   "lng": 106.827153,
+   "expected": 136000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.305392,
+   "lng": 105.977153,
+   "expected": 115000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.475392,
+   "lng": 105.12715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.655392000000001,
+   "lng": 109.20715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.825392000000001,
+   "lng": 108.357153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.0053920000000005,
+   "lng": 107.507153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.175392,
+   "lng": 106.657153,
+   "expected": 39000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.345392,
+   "lng": 105.807153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.525392,
+   "lng": 104.95715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.695392,
+   "lng": 109.03715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -4.875392000000001,
+   "lng": 108.187153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.0453920000000005,
+   "lng": 107.337153,
+   "expected": 78000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.2153920000000005,
+   "lng": 106.48715299999999,
+   "expected": 142000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.395392,
+   "lng": 105.637153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.565392,
+   "lng": 104.78715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -4.745392000000001,
+   "lng": 108.867153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.915392000000001,
+   "lng": 108.017153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.085392000000001,
+   "lng": 107.167153,
+   "expected": 128000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.265392,
+   "lng": 106.31715299999999,
+   "expected": 136000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.435392,
+   "lng": 105.467153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.605392,
+   "lng": 104.617153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.785392000000001,
+   "lng": 108.697153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.955392000000001,
+   "lng": 107.84715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.135392,
+   "lng": 106.997153,
+   "expected": 137000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.305392,
+   "lng": 106.14715299999999,
+   "expected": 97000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.475392,
+   "lng": 105.297153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.655392000000001,
+   "lng": 104.447153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.825392000000001,
+   "lng": 108.527153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.0053920000000005,
+   "lng": 107.67715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.175392,
+   "lng": 106.827153,
+   "expected": 20000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.345392,
+   "lng": 105.977153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.525392,
+   "lng": 105.12715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.695392,
+   "lng": 109.20715299999999,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -4.875392000000001,
+   "lng": 108.357153,
+   "expected": 150000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -6.0453920000000005,
+   "lng": 107.507153,
+   "expected": 97000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -7.2153920000000005,
+   "lng": 106.657153,
+   "expected": 137000
+  },
+  {
+   "courier": "SAME_DAY",
+   "lat": -5.395392,
+   "lng": 105.807153,
+   "expected": 150000
+  },
+  {
+   "courier": "PICKUP",
+   "lat": null,
+   "lng": null,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.605392,
+   "lng": 104.447153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.785392000000001,
+   "lng": 108.527153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.955392000000001,
+   "lng": 107.67715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.135392,
+   "lng": 106.827153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.305392,
+   "lng": 105.977153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.475392,
+   "lng": 105.12715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.655392000000001,
+   "lng": 109.20715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.825392000000001,
+   "lng": 108.357153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.0053920000000005,
+   "lng": 107.507153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.175392,
+   "lng": 106.657153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.345392,
+   "lng": 105.807153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.525392,
+   "lng": 104.95715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.695392,
+   "lng": 109.03715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -4.875392000000001,
+   "lng": 108.187153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.0453920000000005,
+   "lng": 107.337153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.2153920000000005,
+   "lng": 106.48715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.395392,
+   "lng": 105.637153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.565392,
+   "lng": 104.78715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -4.745392000000001,
+   "lng": 108.867153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.915392000000001,
+   "lng": 108.017153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.085392000000001,
+   "lng": 107.167153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.265392,
+   "lng": 106.31715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.435392,
+   "lng": 105.467153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.605392,
+   "lng": 104.617153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.785392000000001,
+   "lng": 108.697153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.955392000000001,
+   "lng": 107.84715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.135392,
+   "lng": 106.997153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.305392,
+   "lng": 106.14715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.475392,
+   "lng": 105.297153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.655392000000001,
+   "lng": 104.447153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.825392000000001,
+   "lng": 108.527153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.0053920000000005,
+   "lng": 107.67715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.175392,
+   "lng": 106.827153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.345392,
+   "lng": 105.977153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.525392,
+   "lng": 105.12715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.695392,
+   "lng": 109.20715299999999,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -4.875392000000001,
+   "lng": 108.357153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -6.0453920000000005,
+   "lng": 107.507153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -7.2153920000000005,
+   "lng": 106.657153,
+   "expected": 0
+  },
+  {
+   "courier": "PICKUP",
+   "lat": -5.395392,
+   "lng": 105.807153,
+   "expected": 0
+  }
+ ]
+}

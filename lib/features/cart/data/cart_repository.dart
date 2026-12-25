@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:digistore/features/auth/data/auth_repository.dart';
 import 'package:digistore/features/cart/domain/cart_item_model.dart';
 import 'package:digistore/features/home/domain/product_model.dart';
 
@@ -11,11 +12,13 @@ final cartRepositoryProvider = Provider<CartRepository>((ref) {
   );
 });
 
-final cartItemsProvider = StreamProvider<List<CartItemModel>>((ref) {
+final cartItemsProvider = StreamProvider.autoDispose<List<CartItemModel>>((ref) {
+  ref.watch(currentUidProvider);
   return ref.watch(cartRepositoryProvider).getCartItems();
 });
 
-final cartCountProvider = StreamProvider<int>((ref) {
+final cartCountProvider = StreamProvider.autoDispose<int>((ref) {
+  ref.watch(currentUidProvider);
   return ref.watch(cartRepositoryProvider).getCartItems().map(
         (items) => items.fold<int>(0, (total, item) => total + item.quantity),
       );
@@ -99,6 +102,11 @@ class CartRepository {
     } else {
       await cartRef.doc(cartItemId).update({'quantity': newQuantity});
     }
+  }
+
+  /// Menyamakan harga di keranjang dengan harga produk terbaru.
+  Future<void> updatePrice(String cartItemId, int newPrice) async {
+    await _cartRef?.doc(cartItemId).update({'price': newPrice});
   }
 
   Future<void> removeItem(String cartItemId) async {

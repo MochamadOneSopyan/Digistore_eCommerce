@@ -1,0 +1,257 @@
+rules_version = '2';
+
+// ===============================================================
+// Model data
+// ===============================================================
+//
+// users/{uid}                 Profil pribadi, hanya dibaca pemiliknya.
+//   uid, name, email, phone, address: string
+//   role: 'customer' | 'admin' (hanya diubah lewat Firebase Console)
+//   emailOtpVerified: bool, latitude/longitude: number, createdAt: timestamp
+// users/{uid}/cart/{id}       productId, productName, variant, imageUrl: string
+//                             price, quantity: int
+// users/{uid}/addresses/{id}  label, recipientName, phone, fullAddress: string
+//                             latitude/longitude: number, isDefault: bool
+// brands, banners, products   Katalog. Ditulis admin; pelanggan hanya mengubah
+//                             stok produk bersama pesanannya sendiri.
+// orders/{id}                 Pesanan. Total dan status "Diproses" diverifikasi
+//                             backend, bukan aturan ini.
+// rate_limits, used_tokens    Hanya untuk backend (Admin SDK).
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Fungsi bantu ----------
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'customer') == 'admin';
+    }
+
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function text(data, field, maxLength) {
+      return data[field] is string && data[field].size() <= maxLength;
+    }
+
+    function optionalText(data, field, maxLength) {
+      return !(field in data) || text(data, field, maxLength);
+    }
+
+    function optionalCoordinates(data) {
+      return (!('latitude' in data) || (data.latitude is number && data.latitude >= -90 && data.latitude <= 90))
+        && (!('longitude' in data) || (data.longitude is number && data.longitude >= -180 && data.longitude <= 180));
+    }
+
+    // ---------- Validasi data ----------
+
+    function isValidUser(data) {
+      return optionalText(data, 'uid', 128)
+        && optionalText(data, 'name', 200)
+        && optionalText(data, 'email', 320)
+        && optionalText(data, 'phone', 40)
+        && optionalText(data, 'address', 1000)
+        && (!('emailOtpVerified' in data) || data.emailOtpVerified is bool)
+        && optionalCoordinates(data);
+    }
+
+    function isValidCartItem(data) {
+      return data.keys().hasOnly(['productId', 'productName', 'variant', 'price', 'quantity', 'imageUrl'])
+        && data.keys().hasAll(['productId', 'productName', 'variant', 'price', 'quantity', 'imageUrl'])
+        && text(data, 'productId', 128) && data.productId.size() > 0
+        && text(data, 'productName', 300)
+        && text(data, 'variant', 200)
+        && text(data, 'imageUrl', 2000)
+        && data.price is int && data.price >= 0 && data.price <= 1000000000
+        && data.quantity is int && data.quantity > 0 && data.quantity <= 1000;
+    }
+
+    function isValidAddress(data) {
+      return data.keys().hasOnly(['label', 'recipientName', 'phone', 'fullAddress', 'latitude', 'longitude', 'isDefault'])
+        && text(data, 'label', 100)
+        && text(data, 'recipientName', 200)
+        && text(data, 'phone', 40)
+        && text(data, 'fullAddress', 1000)
+        && data.isDefault is bool
+        && optionalCoordinates(data);
+    }
+
+    // Dibuat ringkas karena satu permintaan dibatasi 1000 ekspresi. Produk dan
+    // harga tiap barang diperiksa ulang oleh backend sebelum pembayaran.
+    function isValidOrderItem(items, i) {
+      return i >= items.size() || (items[i].quantity > 0 && items[i].price > 0);
+    }
+
+    function isValidOrderItems(items) {
+      return items is list && items.size() > 0 && items.size() <= 20
+        && isValidOrderItem(items, 0) && isValidOrderItem(items, 1)
+        && isValidOrderItem(items, 2) && isValidOrderItem(items, 3)
+        && isValidOrderItem(items, 4) && isValidOrderItem(items, 5)
+        && isValidOrderItem(items, 6) && isValidOrderItem(items, 7)
+        && isValidOrderItem(items, 8) && isValidOrderItem(items, 9)
+        && isValidOrderItem(items, 10) && isValidOrderItem(items, 11)
+        && isValidOrderItem(items, 12) && isValidOrderItem(items, 13)
+        && isValidOrderItem(items, 14) && isValidOrderItem(items, 15)
+        && isValidOrderItem(items, 16) && isValidOrderItem(items, 17)
+        && isValidOrderItem(items, 18) && isValidOrderItem(items, 19);
+    }
+
+    function isValidNewOrder(data) {
+      return data.keys().hasOnly([
+          'orderNumber', 'userId', 'customerName', 'customerEmail', 'items',
+          'shippingMethod', 'courierCode', 'shippingCost', 'trackingNumber',
+          'lastLocation', 'trackingHistory', 'shippingAddress', 'latitude',
+          'longitude', 'totalAmount', 'status', 'variantStockTracked', 'createdAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.orderNumber is string && data.orderNumber.matches('^DGS-[0-9]{8}-[0-9A-Z]{4}$')
+        && data.status == 'Menunggu Pembayaran'
+        && data.variantStockTracked == true
+        && data.createdAt == request.time
+        && data.customerEmail == request.auth.token.get('email', '')
+        && text(data, 'customerName', 200)
+        && text(data, 'shippingMethod', 100)
+        && text(data, 'courierCode', 40)
+        && text(data, 'trackingNumber', 100)
+        && text(data, 'lastLocation', 1000)
+        && text(data, 'shippingAddress', 1000)
+        && data.trackingHistory is list && data.trackingHistory.size() == 1
+        && data.shippingCost is int && data.shippingCost >= 0
+        && data.totalAmount is int && data.totalAmount > 0
+        && optionalCoordinates(data)
+        && isValidOrderItems(data.items);
+    }
+
+    // Perubahan pesanan oleh pemiliknya selama belum dibayar. Pelanggan tidak
+    // bisa menandai pesanannya sendiri sebagai sudah dibayar.
+    function isValidCustomerOrderUpdate() {
+      let data = request.resource.data;
+      return resource.data.status == 'Menunggu Pembayaran'
+        && optionalText(data, 'paymentMethod', 100)
+        && optionalText(data, 'midtransTransactionStatus', 100)
+        && optionalText(data, 'cancelReason', 500)
+        && (
+          (data.status == 'Menunggu Pembayaran'
+            && changedOnly(['paymentUrl', 'paymentMethod', 'midtransTransactionStatus'])
+            && (!('paymentUrl' in data) || (text(data, 'paymentUrl', 1000)
+              && data.paymentUrl.matches('^https://app[.](sandbox[.])?midtrans[.]com/.*'))))
+          ||
+          (data.status == 'Dibatalkan'
+            && changedOnly(['status', 'stockRestored', 'cancelReason', 'paymentMethod',
+              'midtransTransactionStatus', 'lastLocation', 'trackingHistory'])
+            && data.stockRestored == true
+            && text(data, 'lastLocation', 1000)
+            && data.trackingHistory is list
+            && data.trackingHistory.size() <= resource.data.get('trackingHistory', []).size() + 1)
+        );
+    }
+
+    // Hanya angka stok yang boleh berubah, bukan nama atau gambar varian.
+    function isSameVariant(before, after, i) {
+      return i >= before.size() || (
+        after[i].diff(before[i]).affectedKeys().hasOnly(['stock'])
+        && after[i].stock is int && after[i].stock >= 0 && after[i].stock <= 1000000
+      );
+    }
+
+    function hasSameVariants() {
+      let before = resource.data.get('colorVariants', []);
+      let after = request.resource.data.get('colorVariants', []);
+      return before == after || (
+        after.size() == before.size() && before.size() <= 10
+        && isSameVariant(before, after, 0) && isSameVariant(before, after, 1)
+        && isSameVariant(before, after, 2) && isSameVariant(before, after, 3)
+        && isSameVariant(before, after, 4) && isSameVariant(before, after, 5)
+        && isSameVariant(before, after, 6) && isSameVariant(before, after, 7)
+        && isSameVariant(before, after, 8) && isSameVariant(before, after, 9)
+      );
+    }
+
+    // Stok hanya berubah bersama pesanan pengguna itu sendiri: berkurang saat
+    // pesanan dibuat, bertambah saat pesanan dibatalkan.
+    function isOrderStockChange() {
+      let orderPath = /databases/$(database)/documents/orders/$(request.resource.data.lastStockOrderId);
+      let order = getAfter(orderPath).data;
+      let delta = request.resource.data.stock - resource.data.stock;
+      return changedOnly(['stock', 'colorVariants', 'lastStockOrderId'])
+        && request.resource.data.stock is int
+        && request.resource.data.stock >= 0
+        && hasSameVariants()
+        && order.userId == request.auth.uid
+        && (
+          (delta < 0 && !exists(orderPath) && order.status == 'Menunggu Pembayaran')
+          ||
+          (delta > 0 && delta <= 1000 && order.status == 'Dibatalkan'
+            && get(orderPath).data.status == 'Menunggu Pembayaran')
+        );
+    }
+
+    // ---------- Akses ----------
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && isValidUser(request.resource.data)
+        && request.resource.data.get('role', 'customer') == 'customer'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'address', 'role',
+          'emailOtpVerified', 'createdAt', 'latitude', 'longitude']);
+      allow update: if isOwner(userId)
+        && isValidUser(request.resource.data)
+        && changedOnly(['name', 'phone', 'address', 'latitude', 'longitude']);
+
+      match /cart/{itemId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidCartItem(request.resource.data);
+      }
+
+      match /addresses/{addressId} {
+        allow read, delete: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidAddress(request.resource.data);
+      }
+    }
+
+    match /brands/{brandId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isAuthenticated() && isOrderStockChange());
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidNewOrder(request.resource.data);
+      allow update: if isAuthenticated() && (
+        (resource.data.userId == request.auth.uid && isValidCustomerOrderUpdate())
+        || (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys()
+          .hasAny(['userId', 'orderNumber', 'items', 'totalAmount', 'createdAt']))
+      );
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

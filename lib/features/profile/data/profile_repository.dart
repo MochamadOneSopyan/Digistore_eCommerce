@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:digistore/features/auth/data/auth_repository.dart';
 import 'package:digistore/features/profile/domain/address_model.dart';
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
@@ -10,11 +11,13 @@ final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
   );
 });
 
-final userProfileProvider = StreamProvider<Map<String, dynamic>?>((ref) {
+final userProfileProvider = StreamProvider.autoDispose<Map<String, dynamic>?>((ref) {
+  ref.watch(currentUidProvider);
   return ref.watch(profileRepositoryProvider).watchUserProfile();
 });
 
-final userAddressesProvider = StreamProvider<List<AddressModel>>((ref) {
+final userAddressesProvider = StreamProvider.autoDispose<List<AddressModel>>((ref) {
+  ref.watch(currentUidProvider);
   return ref.watch(profileRepositoryProvider).watchAddresses();
 });
 

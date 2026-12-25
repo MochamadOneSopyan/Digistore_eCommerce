@@ -1,10 +1,11 @@
 const crypto = require('crypto');
+const { hasFirestore } = require('../lib/firebase');
+const { consume } = require('../lib/rate-limit');
 
 function getOtpSecret() {
   return (
     process.env.OTP_SECRET ||
     process.env.GMAIL_APP_PASSWORD ||
-    process.env.MIDTRANS_SERVER_KEY ||
     ''
   ).trim();
 }
@@ -65,6 +66,13 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({
         verified: false,
         error: 'Kode OTP sudah kedaluwarsa. Silakan kirim ulang kode.',
+      });
+    }
+
+    if (hasFirestore() && !(await consume('otpVerify', `signup|${cleanEmail}`))) {
+      return res.status(429).json({
+        verified: false,
+        error: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.',
       });
     }
 

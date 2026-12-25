@@ -1,13 +1,13 @@
 const crypto = require('crypto');
-const admin = require('firebase-admin');
-const nodemailer = require('nodemailer');
 const { renderEmailTemplate } = require('../lib/email-templates');
+const { getAdmin, hasFirestore } = require('../lib/firebase');
+const { mailConfig, sendMail } = require('../lib/mailer');
+const { consume, markUsedOnce } = require('../lib/rate-limit');
 
 function getOtpSecret() {
   return (
     process.env.OTP_SECRET ||
     process.env.GMAIL_APP_PASSWORD ||
-    process.env.MIDTRANS_SERVER_KEY ||
     ''
   ).trim();
 }
@@ -19,32 +19,8 @@ function createResetOtpSignature(email, otp, expiresAt, secret) {
     .digest('hex');
 }
 
-function initFirebaseAdmin() {
-  if (admin.apps.length > 0) return admin.app();
-
-  const raw = (process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
-  if (!raw) {
-    throw new Error(
-      'FIREBASE_SERVICE_ACCOUNT belum diatur di Environment Variables Vercel.'
-    );
-  }
-
-  let serviceAccount;
-  try {
-    serviceAccount = JSON.parse(raw);
-  } catch {
-    throw new Error('Format JSON FIREBASE_SERVICE_ACCOUNT tidak valid.');
-  }
-
-  return admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-  });
-}
-
 async function sendPasswordChangedEmail(email, name) {
-  const gmailUser = (process.env.GMAIL_USER || '').trim();
-  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
-  if (!gmailUser || !gmailPass) return;
+  if (!mailConfig()) return;
 
   try {
     const rendered = renderEmailTemplate('SP026', {
@@ -52,17 +28,7 @@ async function sendPasswordChangedEmail(email, name) {
       email,
       changed: true,
     });
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user: gmailUser, pass: gmailPass },
-    });
-    await transporter.sendMail({
-      from: `"DigiStore" <${gmailUser}>`,
-      to: email,
-      subject: rendered.subject,
-      text: rendered.text,
-      html: rendered.html,
-    });
+    await sendMail(email, rendered);
   } catch (err) {
     console.error('password-changed email error:', err);
   }
@@ -123,6 +89,18 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    // Tanpa Firestore percobaan tidak bisa dibatasi, jadi reset ditolak.
+    if (!hasFirestore()) {
+      return res.status(500).json({
+        error: 'FIREBASE_SERVICE_ACCOUNT belum diatur di Environment Variables Vercel.',
+      });
+    }
+    if (!(await consume('otpVerify', `reset|${cleanEmail}`))) {
+      return res.status(429).json({
+        error: 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.',
+      });
+    }
+
     const expectedSig = createResetOtpSignature(cleanEmail, cleanOtp, expiresAt, secret);
     const a = Buffer.from(providedSig, 'hex');
     const b = Buffer.from(expectedSig, 'hex');
@@ -134,9 +112,14 @@ module.exports = async function handler(req, res) {
     }
 
     // Perbarui password pengguna di Firebase Auth menggunakan Firebase Admin SDK
-    initFirebaseAdmin();
-    const userRecord = await admin.auth().getUserByEmail(cleanEmail);
-    await admin.auth().updateUser(userRecord.uid, {
+    const auth = getAdmin().auth();
+    const userRecord = await auth.getUserByEmail(cleanEmail);
+    if (!(await markUsedOnce(cleanToken))) {
+      return res.status(400).json({
+        error: 'Kode OTP sudah dipakai. Silakan minta kode baru.',
+      });
+    }
+    await auth.updateUser(userRecord.uid, {
       password: cleanPassword,
     });
 
@@ -154,7 +137,7 @@ module.exports = async function handler(req, res) {
       });
     }
     return res.status(500).json({
-      error: err.message || 'Gagal mengatur ulang kata sandi.',
+      error: 'Gagal mengatur ulang kata sandi.',
     });
   }
 };

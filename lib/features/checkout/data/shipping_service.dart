@@ -153,9 +153,9 @@ class ShippingService {
     required String orderNumber,
   }) {
     final option = findByCode(courierCode);
-    final digits = orderNumber.replaceAll(RegExp(r'[^0-9]'), '');
-    final suffix = digits.length >= 6
-        ? digits.substring(digits.length - 6)
+    final code = orderNumber.replaceAll('-', '');
+    final suffix = code.length >= 6
+        ? code.substring(code.length - 6)
         : (100000 + Random().nextInt(899999)).toString();
     final now = DateTime.now();
     final y = now.year.toString();

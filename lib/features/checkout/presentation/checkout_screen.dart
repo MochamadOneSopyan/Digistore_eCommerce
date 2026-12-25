@@ -9,12 +9,16 @@ import 'package:digistore/core/motion/digi_motion.dart';
 import 'package:digistore/core/services/email_service.dart';
 import 'package:digistore/core/services/notification_service.dart';
 import 'package:digistore/core/utils/currency_formatter.dart';
+import 'package:digistore/features/cart/data/cart_repository.dart';
 import 'package:digistore/features/cart/domain/cart_item_model.dart';
 import 'package:digistore/features/checkout/data/location_service.dart';
 import 'package:digistore/features/checkout/data/midtrans_service.dart';
 import 'package:digistore/features/checkout/data/shipping_service.dart';
 import 'package:digistore/features/checkout/presentation/midtrans_payment_screen.dart';
 import 'package:digistore/features/checkout/presentation/widgets/address_map_picker_screen.dart';
+import 'package:digistore/features/home/domain/product_model.dart';
+import 'package:digistore/features/orders/data/order_repository.dart';
+import 'package:digistore/features/orders/domain/stock_calculator.dart';
 import 'package:digistore/features/orders/presentation/order_tracking_screen.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
@@ -86,8 +90,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   String _generateOrderNumber() {
     final dateStr = DateFormat('yyyyMMdd').format(DateTime.now());
-    final randomNum = Random().nextInt(9000) + 1000;
-    return 'DGS-$dateStr-$randomNum';
+    // Sekitar 1 juta kombinasi per hari, tanpa huruf yang mirip angka.
+    const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    final random = Random.secure();
+    final suffix = List.generate(
+      4,
+      (_) => alphabet[random.nextInt(alphabet.length)],
+    ).join();
+    return 'DGS-$dateStr-$suffix';
   }
 
   Future<void> _pickAddressOnMap() async {
@@ -147,6 +157,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     }
 
     setState(() => _isProcessing = true);
+    final changedPrices = <String, int>{};
 
     try {
       final firestore = FirebaseFirestore.instance;
@@ -162,26 +173,47 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
       await firestore.runTransaction((transaction) async {
         // 1. Baca & validasi seluruh stok produk terlebih dahulu
-        final productUpdates = <DocumentReference<Map<String, dynamic>>, int>{};
+        changedPrices.clear();
+        final itemsByProduct = <String, List<CartItemModel>>{};
         for (final item in widget.cartItems) {
-          final productRef = firestore.collection('products').doc(item.productId);
-          final productSnapshot = await transaction.get(productRef);
+          itemsByProduct.putIfAbsent(item.productId, () => []).add(item);
+        }
 
-          if (!productSnapshot.exists) {
-            throw 'Perangkat ${item.productName} tidak lagi tersedia.';
+        final productUpdates =
+            <DocumentReference<Map<String, dynamic>>, Map<String, dynamic>>{};
+        for (final entry in itemsByProduct.entries) {
+          final productRef = firestore.collection('products').doc(entry.key);
+          final data = (await transaction.get(productRef)).data();
+          final productName = entry.value.first.productName;
+
+          if (data == null) {
+            throw 'Perangkat $productName tidak lagi tersedia.';
           }
 
-          final currentStock = (productSnapshot.data()?['stock'] as num?)?.toInt() ?? 0;
-          if (currentStock < item.quantity) {
-            throw 'Stok ${item.productName} tidak mencukupi (Tersisa: $currentStock).';
+          final product = ProductModel.fromMap(data, entry.key);
+          for (final item in entry.value) {
+            final price = product.getPriceForVariantLabel(item.variant);
+            if (price != item.price) changedPrices[item.id] = price;
           }
 
-          productUpdates[productRef] = currentStock - item.quantity;
+          productUpdates[productRef] = applyStockChanges(
+            data,
+            entry.value.map((i) => (variant: i.variant, delta: -i.quantity)),
+            productName: productName,
+          );
+        }
+
+        if (changedPrices.isNotEmpty) {
+          throw 'Harga produk di keranjang sudah berubah. '
+              'Keranjang telah diperbarui, silakan periksa kembali.';
         }
 
         // 2. Kurangi stok semua produk
         for (final entry in productUpdates.entries) {
-          transaction.update(entry.key, {'stock': entry.value});
+          transaction.update(entry.key, {
+            ...entry.value,
+            'lastStockOrderId': orderRef.id,
+          });
         }
 
         // 3. Buat dokumen pesanan baru
@@ -214,6 +246,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           if (_selectedLongitude != null) 'longitude': _selectedLongitude,
           'totalAmount': _grandTotal,
           'status': 'Menunggu Pembayaran',
+          'variantStockTracked': true,
           'createdAt': FieldValue.serverTimestamp(),
         });
 
@@ -283,13 +316,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         );
 
         if (paymentResult != null) {
-          final mappedStatus = paymentResult.toOrderStatus();
-          await orderRef.update({
-            'status': mappedStatus,
-            if (paymentResult.paymentType != null)
-              'paymentMethod': paymentResult.paymentType,
-            'midtransTransactionStatus': paymentResult.transactionStatus,
-          });
+          // Memperbarui status, mengembalikan stok bila batal, dan mengirim
+          // email pembayaran berhasil atau pembatalan.
+          final mappedStatus = await ref
+              .read(orderRepositoryProvider)
+              .syncMidtransStatus(orderId: orderRef.id, status: paymentResult);
 
           final emailService = ref.read(emailServiceProvider);
           final payType = (paymentResult.paymentType ?? '').toLowerCase();
@@ -303,26 +334,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                   title: 'Pembayaran Berhasil',
                   body: 'Pembayaran $orderNumber telah diverifikasi. Pesanan sedang diproses.',
                 );
-            // SP020 - Successful Payment email
-            emailService.sendPaymentSuccess(
-              to: customerEmail,
-              customerName: customerName,
-              orderNumber: orderNumber,
-              totalAmount: _grandTotal,
-              paymentMethod: paymentResult.paymentType,
-              shippingMethod: _shippingMethod,
-            );
           } else if (mappedStatus == 'Dibatalkan') {
             finalStatusMessage = 'Pembayaran $orderNumber dibatalkan atau kedaluwarsa.';
             snackbarColor = DigiTheme.discountRed;
-            // SP031 - Order Cancellation email
-            emailService.sendOrderCancelled(
-              to: customerEmail,
-              customerName: customerName,
-              orderNumber: orderNumber,
-              totalAmount: _grandTotal,
-              cancelReason: 'Pembayaran dibatalkan atau kedaluwarsa.',
-            );
           } else {
             finalStatusMessage = 'Pesanan $orderNumber menunggu penyelesaian pembayaran.';
             snackbarColor = DigiTheme.accent;
@@ -360,6 +374,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ),
       );
     } catch (e) {
+      for (final entry in changedPrices.entries) {
+        await ref
+            .read(cartRepositoryProvider)
+            .updatePrice(entry.key, entry.value);
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -367,6 +386,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           backgroundColor: DigiTheme.discountRed,
         ),
       );
+      // Total di layar ini sudah usang; kembali ke keranjang.
+      if (changedPrices.isNotEmpty) Navigator.pop(context);
     } finally {
       if (mounted) setState(() => _isProcessing = false);
     }

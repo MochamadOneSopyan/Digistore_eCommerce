@@ -174,6 +174,15 @@ class ProductModel {
     return effectivePrice;
   }
 
+  /// Harga untuk label varian di keranjang, misalnya "Hitam • 256 GB".
+  int getPriceForVariantLabel(String label) {
+    final offsets = resolvedCapacityPriceOffsets;
+    for (final part in label.split(' • ').reversed) {
+      if (offsets.containsKey(part)) return effectivePrice + offsets[part]!;
+    }
+    return effectivePrice;
+  }
+
   int getOriginalPriceForCapacity(String? capacity) {
     final offsets = resolvedCapacityPriceOffsets;
     if (capacity != null && offsets.containsKey(capacity)) {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:digistore/features/home/domain/banner_model.dart';
 import 'package:digistore/features/home/domain/brand_model.dart';
 import 'package:digistore/features/home/domain/product_model.dart';
+import 'package:digistore/features/orders/domain/stock_calculator.dart';
 
 final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
   return CatalogRepository(firestore: FirebaseFirestore.instance);
@@ -20,7 +21,7 @@ final featuredProductsProvider = StreamProvider<List<ProductModel>>((ref) {
   return ref.watch(catalogRepositoryProvider).getFeaturedProducts();
 });
 
-final productsProvider = StreamProvider.family<List<ProductModel>, ProductFilter>((ref, filter) {
+final productsProvider = StreamProvider.autoDispose.family<List<ProductModel>, ProductFilter>((ref, filter) {
   return ref.watch(catalogRepositoryProvider).getProducts(filter);
 });
 
@@ -137,9 +138,7 @@ class CatalogRepository {
     if (amount <= 0) {
       throw 'Jumlah stok yang ditambahkan harus lebih dari 0.';
     }
-    await firestore.collection('products').doc(productId).update({
-      'stock': FieldValue.increment(amount),
-    });
+    await _changeTotalStock(productId, (current) => current + amount);
   }
 
   /// Mengatur ulang jumlah stok produk ke angka tertentu (khusus admin).
@@ -148,8 +147,19 @@ class CatalogRepository {
     required int newStock,
   }) async {
     final safeStock = newStock < 0 ? 0 : newStock;
-    await firestore.collection('products').doc(productId).update({
-      'stock': safeStock,
+    await _changeTotalStock(productId, (_) => safeStock);
+  }
+
+  Future<void> _changeTotalStock(
+    String productId,
+    int Function(int current) newTotal,
+  ) {
+    final productRef = firestore.collection('products').doc(productId);
+    return firestore.runTransaction((transaction) async {
+      final data = (await transaction.get(productRef)).data();
+      if (data == null) throw 'Produk tidak ditemukan.';
+      final current = (data['stock'] as num?)?.toInt() ?? 0;
+      transaction.update(productRef, setTotalStock(data, newTotal(current)));
     });
   }
 }

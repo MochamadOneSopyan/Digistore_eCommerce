@@ -25,12 +25,16 @@ class MidtransTransactionStatus {
   final String? fraudStatus;
   final String? statusMessage;
 
+  /// True jika server sudah memperbarui pesanan di Firestore.
+  final bool syncedByServer;
+
   const MidtransTransactionStatus({
     required this.orderId,
     required this.transactionStatus,
     this.paymentType,
     this.fraudStatus,
     this.statusMessage,
+    this.syncedByServer = false,
   });
 
   /// Memetakan status Midtrans ke status pesanan di DigiStore.
@@ -144,6 +148,7 @@ class MidtransService {
         paymentType: body['payment_type'] as String?,
         fraudStatus: body['fraud_status'] as String?,
         statusMessage: body['status_message'] as String?,
+        syncedByServer: body['synced'] == true,
       );
     }
 

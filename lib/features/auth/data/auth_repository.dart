@@ -16,6 +16,12 @@ final authStateProvider = StreamProvider<User?>((ref) {
   return ref.watch(authRepositoryProvider).authStateChanges;
 });
 
+/// UID pengguna aktif. Provider yang memuat data milik pengguna harus
+/// memantau ini supaya datanya berganti saat akun berganti.
+final currentUidProvider = Provider<String?>((ref) {
+  return ref.watch(authStateProvider.select((state) => state.value?.uid));
+});
+
 class AuthRepository {
   final FirebaseAuth auth;
   final FirebaseFirestore firestore;

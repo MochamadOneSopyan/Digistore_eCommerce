@@ -37,7 +37,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _initSeeder() async {
-    await CatalogSeeder.seedIfEmpty();
+    try {
+      await CatalogSeeder.seedIfEmpty();
+    } catch (e) {
+      // Katalog awal hanya bisa dibuat oleh akun admin.
+      debugPrint('Katalog awal tidak dibuat: $e');
+    }
   }
 
   @override

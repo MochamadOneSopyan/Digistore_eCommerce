@@ -60,7 +60,7 @@ Ongkir dan nomor resi dihitung oleh aplikasi, belum terhubung ke layanan kurir s
    - Daftarkan aplikasi Android dengan package `com.digistore.app`.
    - Tambahkan SHA-1 komputer Anda supaya login Google berfungsi.
    - Simpan `google-services.json` di `android/app/`.
-   - Atur Firestore Security Rules. Rekomendasinya ada di [dokumentasi database](docs/DOKUMENTASI_API_DAN_DATABASE.md).
+   - Pasang [aturan Firestore](firestore.rules): `npx firebase deploy --only firestore:rules`.
 
 3. Siapkan backend (lihat bagian berikutnya), lalu isi alamatnya pada `defaultBackendBaseUrl` di [`midtrans_config.dart`](lib/core/config/midtrans_config.dart).
 
@@ -70,7 +70,7 @@ Ongkir dan nomor resi dihitung oleh aplikasi, belum terhubung ke layanan kurir s
    flutter run
    ```
 
-Katalog contoh dibuat otomatis saat beranda pertama kali dibuka dan koleksi `brands` masih kosong. Akun yang membukanya perlu izin tulis ke Firestore.
+Katalog contoh dibuat otomatis saat **admin** membuka beranda dan koleksi `brands` masih kosong.
 
 ### Mengaktifkan admin
 
@@ -94,7 +94,7 @@ Isi Environment Variables berikut di dashboard Vercel, lalu deploy ulang:
 | `GMAIL_USER` | Alamat Gmail pengirim |
 | `GMAIL_APP_PASSWORD` | App Password Gmail, bukan kata sandi akun |
 | `OTP_SECRET` | Teks acak yang panjang untuk menandatangani OTP |
-| `FIREBASE_SERVICE_ACCOUNT` | Isi JSON service account Firebase, untuk reset kata sandi |
+| `FIREBASE_SERVICE_ACCOUNT` | Isi JSON service account Firebase, untuk reset kata sandi, verifikasi harga, dan status pesanan |
 
 Jangan simpan nilai di atas di dalam aplikasi atau repository.
 
@@ -102,10 +102,12 @@ Jangan simpan nilai di atas di dalam aplikasi atau repository.
 | :--- | :--- |
 | `POST /api/create-transaction` | Membuat transaksi Midtrans Snap |
 | `GET /api/status` | Mengecek status pembayaran |
-| `POST /api/webhook` | Memverifikasi notifikasi Midtrans (belum memperbarui pesanan) |
+| `POST /api/webhook` | Menerima notifikasi Midtrans dan memperbarui pesanan |
 | `POST /api/send-otp`, `POST /api/verify-otp` | OTP pendaftaran |
 | `POST /api/send-reset-otp`, `POST /api/reset-password-otp` | Reset kata sandi |
-| `POST /api/send-email` | Email transaksi |
+| `POST /api/send-email` | Email transaksi (perlu login) |
+
+Di dashboard Midtrans, isi **Payment Notification URL** dengan `https://<alamat-backend>/api/webhook` supaya status pesanan berubah tanpa membuka aplikasi.
 
 ## Pengujian
 
@@ -114,7 +116,7 @@ flutter analyze
 flutter test
 ```
 
-Tes otomatis mencakup model data, format Rupiah, pemetaan status Midtrans, perhitungan mini-game, serta tata letak halaman masuk dan daftar. Hasil pengujian manual ada di [tabel pengujian](docs/TABEL_PENGUJIAN_DAN_BUG.md).
+Tes otomatis mencakup model data, format Rupiah, pemetaan status Midtrans, perhitungan mini-game, tata letak halaman masuk dan daftar, serta alur stok dan status pesanan. Hasil pengujian manual ada di [tabel pengujian](docs/TABEL_PENGUJIAN_DAN_BUG.md).
 
 ## Build APK
 
