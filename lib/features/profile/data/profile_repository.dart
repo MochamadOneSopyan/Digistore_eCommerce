@@ -1,0 +1,129 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:digistore/features/profile/domain/address_model.dart';
+
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  return ProfileRepository(
+    auth: FirebaseAuth.instance,
+    firestore: FirebaseFirestore.instance,
+  );
+});
+
+final userProfileProvider = StreamProvider<Map<String, dynamic>?>((ref) {
+  return ref.watch(profileRepositoryProvider).watchUserProfile();
+});
+
+final userAddressesProvider = StreamProvider<List<AddressModel>>((ref) {
+  return ref.watch(profileRepositoryProvider).watchAddresses();
+});
+
+class ProfileRepository {
+  final FirebaseAuth auth;
+  final FirebaseFirestore firestore;
+
+  ProfileRepository({
+    required this.auth,
+    required this.firestore,
+  });
+
+  String? get _uid => auth.currentUser?.uid;
+
+  Stream<Map<String, dynamic>?> watchUserProfile() {
+    final uid = _uid;
+    if (uid == null) return Stream.value(null);
+    return firestore.collection('users').doc(uid).snapshots().map((doc) => doc.data());
+  }
+
+  Stream<List<AddressModel>> watchAddresses() {
+    final uid = _uid;
+    if (uid == null) return Stream.value([]);
+    return firestore
+        .collection('users')
+        .doc(uid)
+        .collection('addresses')
+        .snapshots()
+        .map((snapshot) {
+      final list = snapshot.docs
+          .map((doc) => AddressModel.fromMap(doc.data(), doc.id))
+          .toList();
+      list.sort((a, b) {
+        if (a.isDefault == b.isDefault) return a.label.compareTo(b.label);
+        return a.isDefault ? -1 : 1;
+      });
+      return list;
+    });
+  }
+
+  Future<void> updateProfile({
+    required String name,
+    required String phone,
+  }) async {
+    final user = auth.currentUser;
+    if (user == null) throw 'Pengguna belum masuk.';
+
+    final trimmedName = name.trim();
+    final trimmedPhone = phone.trim();
+
+    await user.updateDisplayName(trimmedName);
+    await firestore.collection('users').doc(user.uid).set(
+      {
+        'name': trimmedName,
+        'phone': trimmedPhone,
+      },
+      SetOptions(merge: true),
+    );
+  }
+
+  Future<void> saveAddress(AddressModel address) async {
+    final uid = _uid;
+    if (uid == null) throw 'Pengguna belum masuk.';
+
+    final addressesRef =
+        firestore.collection('users').doc(uid).collection('addresses');
+    final existing = await addressesRef.get();
+    final shouldBeDefault = address.isDefault || existing.docs.isEmpty;
+
+    final batch = firestore.batch();
+
+    if (shouldBeDefault) {
+      for (final doc in existing.docs) {
+        if (doc.id != address.id && (doc.data()['isDefault'] as bool? ?? false)) {
+          batch.update(doc.reference, {'isDefault': false});
+        }
+      }
+      batch.set(
+        firestore.collection('users').doc(uid),
+        {
+          'address': address.fullAddress,
+          if (address.latitude != null) 'latitude': address.latitude,
+          if (address.longitude != null) 'longitude': address.longitude,
+        },
+        SetOptions(merge: true),
+      );
+    }
+
+    final targetRef = address.id.isEmpty
+        ? addressesRef.doc()
+        : addressesRef.doc(address.id);
+    batch.set(targetRef, address.copyWith(isDefault: shouldBeDefault).toMap());
+
+    await batch.commit();
+  }
+
+  Future<void> setDefaultAddress(AddressModel address) async {
+    await saveAddress(address.copyWith(isDefault: true));
+  }
+
+  Future<void> deleteAddress(String addressId) async {
+    final uid = _uid;
+    if (uid == null) throw 'Pengguna belum masuk.';
+
+    await firestore
+        .collection('users')
+        .doc(uid)
+        .collection('addresses')
+        .doc(addressId)
+        .delete();
+  }
+}

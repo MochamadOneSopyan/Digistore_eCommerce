@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1088848661714",
+    "project_id": "digistore-app-6145f",
+    "storage_bucket": "digistore-app-6145f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1088848661714:android:1cdd0bf9cba3c07849b10b",
+        "android_client_info": {
+          "package_name": "com.digistore.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1088848661714-tf6nsch8ltifjjb01p1m1ok8aq4b88bm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.digistore.app",
+            "certificate_hash": "e2717a075a66b446994be7a1e21eb31b3d927167"
+          }
+        },
+        {
+          "client_id": "1088848661714-4969r931r0f7t9jkhvnjf3jt39k5uuig.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZe_zFmbUAH9E2965Y-7BiWYqzXDCmRgY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1088848661714-4969r931r0f7t9jkhvnjf3jt39k5uuig.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

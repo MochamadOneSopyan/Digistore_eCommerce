@@ -1,0 +1,95 @@
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
+const { renderEmailTemplate } = require('../lib/email-templates');
+
+const OTP_TTL_MS = 10 * 60 * 1000; // 10 menit
+
+function getOtpSecret() {
+  return (
+    process.env.OTP_SECRET ||
+    process.env.GMAIL_APP_PASSWORD ||
+    process.env.MIDTRANS_SERVER_KEY ||
+    ''
+  ).trim();
+}
+
+function createResetOtpSignature(email, otp, expiresAt, secret) {
+  return crypto
+    .createHmac('sha256', secret)
+    .update(`reset-password|${email.toLowerCase()}|${otp}|${expiresAt}`)
+    .digest('hex');
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed. Gunakan POST.' });
+  }
+
+  const gmailUser = (process.env.GMAIL_USER || '').trim();
+  const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').trim();
+  const secret = getOtpSecret();
+
+  if (!gmailUser || !gmailPass) {
+    return res.status(500).json({
+      error:
+        'GMAIL_USER atau GMAIL_APP_PASSWORD belum diatur di Environment Variables Vercel.',
+    });
+  }
+
+  if (!secret) {
+    return res.status(500).json({
+      error: 'OTP_SECRET belum diatur di Environment Variables Vercel.',
+    });
+  }
+
+  try {
+    const { email } = req.body || {};
+    const cleanEmail = String(email || '').trim().toLowerCase();
+
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ error: 'Alamat email tidak valid.' });
+    }
+
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    const expiresAt = Date.now() + OTP_TTL_MS;
+    const signature = createResetOtpSignature(cleanEmail, otp, expiresAt, secret);
+    const otpToken = `${expiresAt}.${signature}`;
+
+    const rendered = renderEmailTemplate('SP026', {
+      name: 'Pelanggan DigiStore',
+      email: cleanEmail,
+      otp,
+    });
+
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: gmailUser,
+        pass: gmailPass,
+      },
+    });
+
+    await transporter.sendMail({
+      from: `"DigiStore" <${gmailUser}>`,
+      to: cleanEmail,
+      subject: rendered.subject,
+      text: rendered.text,
+      html: rendered.html,
+    });
+
+    return res.status(200).json({
+      ok: true,
+      otpToken,
+      expiresInSeconds: OTP_TTL_MS / 1000,
+    });
+  } catch (err) {
+    console.error('send-reset-otp error:', err);
+    return res.status(500).json({
+      error: 'Gagal mengirim kode OTP reset password. Periksa konfigurasi Gmail App Password.',
+    });
+  }
+};

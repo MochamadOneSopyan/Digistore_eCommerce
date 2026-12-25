@@ -1,0 +1,13 @@
+{
+  "name": "digistore-midtrans-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serverless backend Midtrans, Email OTP & Reset Password untuk DigiStore di Vercel (tanpa Firebase Blaze)",
+  "engines": {
+    "node": ">=18.x"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.2",
+    "nodemailer": "^6.9.16"
+  }
+}
