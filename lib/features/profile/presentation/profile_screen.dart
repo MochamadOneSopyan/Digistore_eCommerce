@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show Blob;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'package:digistore/features/product/presentation/admin_stock_screen.dart'
 import 'package:digistore/features/profile/data/profile_repository.dart';
 import 'package:digistore/features/profile/presentation/edit_profile_screen.dart';
 import 'package:digistore/features/profile/presentation/saved_addresses_screen.dart';
+import 'package:digistore/features/profile/presentation/widgets/profile_photo_editor.dart';
 
 class ProfileScreen extends ConsumerWidget {
   final ValueChanged<int>? onSwitchTab;
@@ -55,6 +57,7 @@ class ProfileScreen extends ConsumerWidget {
     final address = (data?['address'] as String?) ?? '';
     final isAdmin = (data?['role'] as String?) == 'admin';
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'D';
+    final photo = data?['photo'];
     final addressCount = addressesAsync.value?.length ?? 0;
 
     return Scaffold(
@@ -75,17 +78,9 @@ class ProfileScreen extends ConsumerWidget {
             ),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 28,
-                  backgroundColor: DigiTheme.accent.withValues(alpha: 0.12),
-                  child: Text(
-                    initial,
-                    style: const TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      color: DigiTheme.accent,
-                    ),
-                  ),
+                ProfilePhotoEditor(
+                  photo: photo is Blob ? photo.bytes : null,
+                  initial: initial,
                 ),
                 const SizedBox(width: 14),
                 Expanded(

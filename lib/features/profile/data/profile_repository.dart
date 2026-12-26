@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,6 +78,33 @@ class ProfileRepository {
       },
       SetOptions(merge: true),
     );
+  }
+
+  /// Batas ukuran foto; harus sama dengan aturan `photo` di firestore.rules.
+  static const int maxPhotoBytes = 500000;
+
+  Future<void> updatePhoto(Uint8List bytes) async {
+    final uid = _uid;
+    if (uid == null) throw 'Pengguna belum masuk.';
+    if (bytes.isEmpty) throw 'File foto kosong.';
+    if (bytes.length > maxPhotoBytes) {
+      throw 'Ukuran foto terlalu besar. Pilih foto lain.';
+    }
+
+    await firestore
+        .collection('users')
+        .doc(uid)
+        .set({'photo': Blob(bytes)}, SetOptions(merge: true));
+  }
+
+  Future<void> removePhoto() async {
+    final uid = _uid;
+    if (uid == null) throw 'Pengguna belum masuk.';
+
+    await firestore
+        .collection('users')
+        .doc(uid)
+        .update({'photo': FieldValue.delete()});
   }
 
   Future<void> saveAddress(AddressModel address) async {

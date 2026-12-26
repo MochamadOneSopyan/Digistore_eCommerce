@@ -7,6 +7,7 @@ rules_version = '2';
 // users/{uid}                 Profil pribadi, hanya dibaca pemiliknya.
 //   uid, name, email, phone, address: string
 //   role: 'customer' | 'admin' (hanya diubah lewat Firebase Console)
+//   photo: bytes (foto profil, maks 500 KB)
 //   emailOtpVerified: bool, latitude/longitude: number, createdAt: timestamp
 // users/{uid}/cart/{id}       productId, productName, variant, imageUrl: string
 //                             price, quantity: int
@@ -64,6 +65,7 @@ service cloud.firestore {
         && optionalText(data, 'email', 320)
         && optionalText(data, 'phone', 40)
         && optionalText(data, 'address', 1000)
+        && (!('photo' in data) || (data.photo is bytes && data.photo.size() <= 500000))
         && (!('emailOtpVerified' in data) || data.emailOtpVerified is bool)
         && optionalCoordinates(data);
     }
@@ -207,10 +209,10 @@ service cloud.firestore {
         && isValidUser(request.resource.data)
         && request.resource.data.get('role', 'customer') == 'customer'
         && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'address', 'role',
-          'emailOtpVerified', 'createdAt', 'latitude', 'longitude']);
+          'emailOtpVerified', 'createdAt', 'latitude', 'longitude', 'photo']);
       allow update: if isOwner(userId)
         && isValidUser(request.resource.data)
-        && changedOnly(['name', 'phone', 'address', 'latitude', 'longitude']);
+        && changedOnly(['name', 'phone', 'address', 'latitude', 'longitude', 'photo']);
 
       match /cart/{itemId} {
         allow read, delete: if isOwner(userId);
