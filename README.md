@@ -22,14 +22,16 @@ Tangkapan layar: simpan gambar di docs/screenshots/, lalu hapus tanda komentar i
 - Checkout dengan alamat dari GPS atau peta, dan ongkir berdasarkan jarak
 - Pembayaran Midtrans Snap di dalam aplikasi
 - Riwayat pesanan, pelacakan status, notifikasi, dan email transaksi
+- Profil dengan foto dari kamera atau galeri
 - Mini-game *survival* dengan kontrol sentuh dan giroskop
 
 **Admin**
 
 - Kelola status pesanan, nomor resi, dan riwayat pengiriman
+- Batalkan pesanan yang belum dikirim, lengkap dengan alasan; stok kembali otomatis
 - Kelola stok produk
 
-Ongkir dan nomor resi dihitung oleh aplikasi, belum terhubung ke layanan kurir sungguhan.
+Ongkir dan nomor resi dihitung oleh aplikasi, belum terhubung ke layanan kurir sungguhan. Pengembalian dana untuk pesanan yang sudah dibayar lalu dibatalkan juga belum otomatis, jadi dilakukan manual.
 
 ## Teknologi
 
@@ -41,6 +43,7 @@ Ongkir dan nomor resi dihitung oleh aplikasi, belum terhubung ke layanan kurir s
 | Backend | Node.js di Vercel (`midtrans-backend/`) |
 | Pembayaran | Midtrans Snap (Sandbox) |
 | Email | Nodemailer dengan Gmail |
+| Foto profil | `image_picker`, disimpan di Firestore (maks. 500 KB) |
 | Peta dan lokasi | OpenStreetMap (`flutter_map`), `geolocator`, `geocoding` |
 
 ## Menjalankan aplikasi
@@ -60,7 +63,7 @@ Ongkir dan nomor resi dihitung oleh aplikasi, belum terhubung ke layanan kurir s
    - Daftarkan aplikasi Android dengan package `com.digistore.app`.
    - Tambahkan SHA-1 komputer Anda supaya login Google berfungsi.
    - Simpan `google-services.json` di `android/app/`.
-   - Pasang [aturan Firestore](firestore.rules): `npx firebase deploy --only firestore:rules`.
+   - Pasang [aturan Firestore](firestore.rules): `npx firebase deploy --only firestore:rules`. Ulangi setiap kali file ini berubah.
 
 3. Siapkan backend (lihat bagian berikutnya), lalu isi alamatnya pada `defaultBackendBaseUrl` di [`midtrans_config.dart`](lib/core/config/midtrans_config.dart).
 
@@ -116,7 +119,7 @@ flutter analyze
 flutter test
 ```
 
-Tes otomatis mencakup model data, format Rupiah, pemetaan status Midtrans, perhitungan mini-game, tata letak halaman masuk dan daftar, serta alur stok dan status pesanan. Hasil pengujian manual ada di [tabel pengujian](docs/TABEL_PENGUJIAN_DAN_BUG.md).
+Tes otomatis mencakup model data, format Rupiah, pemetaan status Midtrans, perhitungan mini-game, tata letak halaman masuk dan daftar, alur stok dan status pesanan, panel pesanan admin, serta foto profil. Hasil pengujian manual ada di [tabel pengujian](docs/TABEL_PENGUJIAN_DAN_BUG.md).
 
 ## Build APK
 

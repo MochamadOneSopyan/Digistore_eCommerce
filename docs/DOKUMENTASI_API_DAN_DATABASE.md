@@ -40,6 +40,7 @@ erDiagram
    - `phone` (`string`)
    - `address` (`string`)
    - `role` (`string`) — `'customer'` (default) atau `'admin'`
+   - `photo` (`bytes?`) — foto profil, maksimal 500 KB
    - `createdAt` (`timestamp`)
 2. **`users/{uid}/cart/{cartItemId}`**
    - `productId` (`string`), `productName` (`string`), `variant` (`string`), `price` (`int`), `quantity` (`int`), `imageUrl` (`string`)

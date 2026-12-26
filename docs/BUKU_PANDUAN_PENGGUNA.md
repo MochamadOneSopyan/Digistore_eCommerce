@@ -43,7 +43,7 @@ Versi Dokumen: `1.0.0` (sesuai aplikasi DigiStore `v1.0.0+1`)
 | **Keranjang** | Tas Belanja *(dengan badge jumlah item)* | Daftar item belanja, ubah jumlah, hapus item, dan lanjut ke Checkout. |
 | **Pesanan** | Struk *(dengan badge pesanan menunggu bayar)* | Daftar pesanan *real-time*, detail pesanan, cek status Midtrans, dan bayar ulang. |
 | **Game** | Gamepad | Mini-game *Last War: Survival Squad* (sentuh atau miringkan HP dengan gyroscope). |
-| **Saya** | Profil | Informasi akun, Edit Profil, Alamat Tersimpan, Pesanan Saya, menu **Panel Admin** (khusus `admin`), dan tombol Keluar. |
+| **Saya** | Profil | Informasi akun, foto profil (ketuk untuk mengganti atau menghapus), Edit Profil, Alamat Tersimpan, Pesanan Saya, menu **Panel Admin** (khusus `admin`), dan tombol Keluar. |
 
 ---
 
@@ -94,7 +94,7 @@ Versi Dokumen: `1.0.0` (sesuai aplikasi DigiStore `v1.0.0+1`)
 2. Buka tab **Saya** → pilih **Panel Admin • Kelola Pesanan**.
 3. Gunakan *filter chip* di atas (`Semua`, `Menunggu Pembayaran`, `Diproses`, `Dikirim`, `Selesai`, `Dibatalkan`).
 4. Tekan tombol aksi pada kartu pesanan:
-   - **Proses Pesanan** (`Menunggu Pembayaran` → `Diproses`) atau **Batalkan** (mengembalikan stok produk secara otomatis).
+   - **Proses Pesanan** (`Menunggu Pembayaran` → `Diproses`) atau **Batalkan Pesanan** (mengembalikan stok produk secara otomatis). Pesanan `Diproses` juga bisa dibatalkan; jika sudah dibayar, dana dikembalikan secara manual.
    - **Tandai Dikirim** (`Diproses` → `Dikirim`).
    - **Tandai Selesai** (`Dikirim` → `Selesai`).
 

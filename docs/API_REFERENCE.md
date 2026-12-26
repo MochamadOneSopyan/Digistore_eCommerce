@@ -126,7 +126,7 @@ Sumber implementasi: [midtrans_service.dart](../lib/features/checkout/data/midtr
 
 ### 4.1 Cloud Firestore
 1. **`users/{uid}`**
-   - `uid` (`string`), `name` (`string`), `email` (`string`), `phone` (`string`), `address` (`string`), `latitude` (`number?`), `longitude` (`number?`), `role` (`"customer" | "admin"`), `createdAt` (`Timestamp`)
+   - `uid` (`string`), `name` (`string`), `email` (`string`), `phone` (`string`), `address` (`string`), `latitude` (`number?`), `longitude` (`number?`), `photo` (`bytes?`), `role` (`"customer" | "admin"`), `createdAt` (`Timestamp`)
    - Subkoleksi **`users/{uid}/cart/{cartItemId}`**: item keranjang belanja pengguna.
    - Subkoleksi **`users/{uid}/addresses/{addressId}`**: `label`, `recipientName`, `phone`, `fullAddress`, `latitude`, `longitude`, `isDefault`.
 2. **`brands/{brandId}`**
