@@ -4,13 +4,17 @@ Aplikasi belanja smartphone, tablet, dan laptop untuk Android. Dibuat dengan Flu
 
 > Proyek pembelajaran untuk mata kuliah Mobile Programming. Pembayaran berjalan di mode **Sandbox** (simulasi), jadi jangan dipakai untuk transaksi sungguhan.
 
-<!--
-Tangkapan layar: simpan gambar di docs/screenshots/, lalu hapus tanda komentar ini.
+## Tampilan aplikasi
 
-| Masuk | Beranda | Checkout | Pesanan |
-| :---: | :---: | :---: | :---: |
-| ![Masuk](docs/screenshots/masuk.png) | ![Beranda](docs/screenshots/beranda.png) | ![Checkout](docs/screenshots/checkout.png) | ![Pesanan](docs/screenshots/pesanan.png) |
--->
+| Masuk | Beranda | Checkout |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/masuk.png" width="230" alt="Halaman Masuk"> | <img src="docs/screenshots/beranda.png" width="230" alt="Halaman Beranda"> | <img src="docs/screenshots/checkout.png" width="230" alt="Halaman Checkout"> |
+
+| Pesanan | Profil | Panel Admin |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/pesanan.png" width="230" alt="Halaman Pesanan"> | <img src="docs/screenshots/profil.png" width="230" alt="Halaman Profil"> | <img src="docs/screenshots/admin.png" width="230" alt="Halaman Panel Admin"> |
+
+Data pada gambar adalah data contoh.
 
 ## Fitur
 
