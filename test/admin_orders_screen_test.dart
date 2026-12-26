@@ -3,6 +3,8 @@ import 'package:digistore/features/cart/domain/cart_item_model.dart';
 import 'package:digistore/features/orders/data/order_repository.dart';
 import 'package:digistore/features/orders/domain/order_model.dart';
 import 'package:digistore/features/orders/presentation/admin_orders_screen.dart';
+import 'package:digistore/features/orders/presentation/order_detail_screen.dart';
+import 'package:digistore/features/orders/presentation/order_tracking_screen.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,7 +19,7 @@ void main() {
 
   OrderModel orderWith(String status) => OrderModel(
     id: 'o1',
-    orderNumber: 'DG-1',
+    orderNumber: 'DGS-20261226-K7MP',
     userId: 'u1',
     items: const [
       CartItemModel(
@@ -147,4 +149,47 @@ void main() {
     await pumpScreen(tester, 'Dikirim');
     expect(find.text('Batalkan Pesanan'), findsNothing);
   });
+
+  // Status terpanjang dan huruf diperbesar tidak boleh membuat header meluber.
+  final waiting = orderWith('Menunggu Pembayaran');
+  for (final (name, screen) in [
+    ('panel admin', const AdminOrdersScreen()),
+    ('lacak pesanan', const OrderTrackingScreen()),
+    ('detail pesanan', OrderDetailScreen(initialOrder: waiting)),
+  ]) {
+    testWidgets('header $name muat di layar kecil', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 800);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.15;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      // Font uji lebih lebar dari font asli, jadi hanya header yang diperiksa.
+      final oldHandler = FlutterError.onError;
+      FlutterError.onError = (_) {};
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            allOrdersProvider.overrideWith((ref) => Stream.value([waiting])),
+            userOrdersProvider.overrideWith((ref) => Stream.value([waiting])),
+          ],
+          child: MaterialApp(theme: DigiTheme.lightTheme, home: screen),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      FlutterError.onError = oldHandler;
+      final number = find.text('DGS-20261226-K7MP');
+      expect(number, findsOneWidget);
+      final card =
+          find.ancestor(of: number, matching: find.byType(Container)).first;
+      final status = find.descendant(
+        of: card,
+        matching: find.text('Menunggu Pembayaran'),
+      );
+      expect(
+        tester.getRect(status).right,
+        lessThanOrEqualTo(tester.getRect(card).right),
+      );
+    });
+  }
 }

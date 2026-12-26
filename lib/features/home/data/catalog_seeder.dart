@@ -69,7 +69,6 @@ class CatalogSeeder {
         'discountPrice': 23499000,
         'stock': 15,
         'images': [
-          'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800',
           'https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=800',
           'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800',
           'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800',
@@ -81,7 +80,7 @@ class CatalogSeeder {
           {
             'name': 'Natural Titanium',
             'hex': '#8F8D88',
-            'imageUrl': 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=800',
+            'imageUrl': 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=800',
             'stock': 5,
           },
           {
