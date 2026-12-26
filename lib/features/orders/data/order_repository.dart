@@ -169,10 +169,14 @@ class OrderRepository {
   Future<void> updateOrderStatus({
     required String orderId,
     required String newStatus,
+    String? cancelReason,
   }) async {
     await _updateStatusWithStockCheck(
       orderId: orderId,
       newStatus: newStatus,
+      extraFields: {
+        if (cancelReason != null) 'cancelReason': cancelReason,
+      },
     );
   }
 

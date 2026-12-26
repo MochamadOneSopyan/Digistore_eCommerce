@@ -271,7 +271,11 @@ void main() {
     addTearDown(container.dispose);
     final seen = <String?>[];
     container.listen(currentUidProvider, (_, uid) => seen.add(uid));
-    await Future<void>.delayed(const Duration(milliseconds: 60));
+    // Menunggu hasilnya, bukan jeda tetap, agar tidak gagal di mesin lambat.
+    final elapsed = Stopwatch()..start();
+    while (seen.length < 2 && elapsed.elapsed < const Duration(seconds: 5)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     expect(seen, ['a', 'b']);
   });
 }

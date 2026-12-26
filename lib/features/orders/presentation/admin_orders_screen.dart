@@ -26,11 +26,16 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
     'Dibatalkan',
   ];
 
-  Future<void> _changeStatus(OrderModel order, String newStatus) async {
+  Future<void> _changeStatus(
+    OrderModel order,
+    String newStatus, {
+    String? cancelReason,
+  }) async {
     try {
       await ref.read(orderRepositoryProvider).updateOrderStatus(
             orderId: order.id,
             newStatus: newStatus,
+            cancelReason: cancelReason,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -50,80 +55,31 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
     }
   }
 
-  Future<void> _showTrackingUpdateDialog(OrderModel order) async {
-    final resiCtrl = TextEditingController(text: order.trackingNumber ?? '');
-    final locationCtrl = TextEditingController(text: order.lastLocation ?? '');
-    final titleCtrl = TextEditingController(text: 'Paket dalam Perjalanan');
-    final descCtrl = TextEditingController();
-
-    final saved = await showDialog<bool>(
+  Future<void> _confirmCancel(OrderModel order) async {
+    final reason = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('Update Resi • ${order.orderNumber}'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: resiCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Nomor Resi',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: titleCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Judul Status',
-                  hintText: 'Mis. Paket Tiba di Hub Bandung',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: locationCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Lokasi Saat Ini',
-                  hintText: 'Mis. Sorting Center Bandung',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: descCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  labelText: 'Catatan (opsional)',
-                  border: OutlineInputBorder(),
-                ),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Simpan'),
-          ),
-        ],
-      ),
+      builder: (_) => _CancelOrderDialog(order: order),
+    );
+    if (reason == null || !mounted) return;
+    await _changeStatus(order, 'Dibatalkan', cancelReason: reason);
+  }
+
+  Future<void> _showTrackingUpdateDialog(OrderModel order) async {
+    final result = await showDialog<_TrackingInput>(
+      context: context,
+      builder: (_) => _TrackingUpdateDialog(order: order),
     );
 
-    if (saved == true &&
-        titleCtrl.text.trim().isNotEmpty &&
-        locationCtrl.text.trim().isNotEmpty) {
+    if (result != null &&
+        result.title.isNotEmpty &&
+        result.location.isNotEmpty) {
       try {
         await ref.read(orderRepositoryProvider).addTrackingUpdate(
               orderId: order.id,
-              title: titleCtrl.text.trim(),
-              location: locationCtrl.text.trim(),
-              description: descCtrl.text.trim(),
-              trackingNumber: resiCtrl.text.trim(),
+              title: result.title,
+              location: result.location,
+              description: result.description,
+              trackingNumber: result.trackingNumber,
             );
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
@@ -142,11 +98,6 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
         );
       }
     }
-
-    resiCtrl.dispose();
-    locationCtrl.dispose();
-    titleCtrl.dispose();
-    descCtrl.dispose();
   }
 
   @override
@@ -291,6 +242,7 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
                             _AdminActionButtons(
                               order: order,
                               onChangeStatus: (s) => _changeStatus(order, s),
+                              onCancel: () => _confirmCancel(order),
                               onUpdateTracking: () => _showTrackingUpdateDialog(order),
                             ),
                           ],
@@ -311,84 +263,297 @@ class _AdminOrdersScreenState extends ConsumerState<AdminOrdersScreen> {
 class _AdminActionButtons extends StatelessWidget {
   final OrderModel order;
   final ValueChanged<String> onChangeStatus;
+  final VoidCallback onCancel;
   final VoidCallback onUpdateTracking;
 
   const _AdminActionButtons({
     required this.order,
     required this.onChangeStatus,
+    required this.onCancel,
     required this.onUpdateTracking,
   });
+
+  static const _buttonSize = Size.fromHeight(44);
+  static const _buttonPadding = EdgeInsets.symmetric(horizontal: 12);
+  static const _buttonTextStyle = TextStyle(
+    fontWeight: FontWeight.w600,
+    fontSize: 13,
+    letterSpacing: -0.2,
+  );
+  static final _buttonShape = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(10),
+  );
+
+  Widget _primary(String label, Color color, VoidCallback onPressed) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        minimumSize: _buttonSize,
+        padding: _buttonPadding,
+        shape: _buttonShape,
+        textStyle: _buttonTextStyle,
+      ),
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+  }
+
+  Widget _secondary(
+    String label,
+    VoidCallback onPressed, {
+    Color color = DigiTheme.inkPrimary,
+    Color borderColor = DigiTheme.borderSubtle,
+  }) {
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: color,
+        side: BorderSide(color: borderColor),
+        minimumSize: _buttonSize,
+        padding: _buttonPadding,
+        shape: _buttonShape,
+        textStyle: _buttonTextStyle,
+      ),
+      child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
+  }
+
+  Widget _cancelButton() => _secondary(
+        'Batalkan Pesanan',
+        onCancel,
+        color: DigiTheme.discountRed,
+        borderColor: DigiTheme.discountRed,
+      );
+
+  Widget _pair(Widget left, Widget right) {
+    return Row(
+      children: [
+        Expanded(child: left),
+        const SizedBox(width: 8),
+        Expanded(child: right),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     switch (order.status) {
       case 'Menunggu Pembayaran':
-        return Row(
-          children: [
-            OutlinedButton(
-              onPressed: () => onChangeStatus('Dibatalkan'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: DigiTheme.discountRed,
-                side: const BorderSide(color: DigiTheme.discountRed),
-              ),
-              child: const Text('Batalkan'),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
-                ),
-                onPressed: () => onChangeStatus('Diproses'),
-                child: const Text('Proses Pesanan'),
-              ),
-            ),
-          ],
+        return _pair(
+          _cancelButton(),
+          _primary(
+            'Proses Pesanan',
+            DigiTheme.inkPrimary,
+            () => onChangeStatus('Diproses'),
+          ),
         );
       case 'Diproses':
-        return Row(
+        return Column(
           children: [
-            OutlinedButton.icon(
-              onPressed: onUpdateTracking,
-              icon: const Icon(Icons.local_shipping_outlined, size: 16),
-              label: const Text('Resi'),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
-                  backgroundColor: const Color(0xFF7A5AF8),
-                ),
-                onPressed: () => onChangeStatus('Dikirim'),
-                child: const Text('Tandai Dikirim'),
+            _pair(
+              _secondary('Update Resi', onUpdateTracking),
+              _primary(
+                'Tandai Dikirim',
+                const Color(0xFF7A5AF8),
+                () => onChangeStatus('Dikirim'),
               ),
             ),
+            const SizedBox(height: 4),
+            _cancelButton(),
           ],
         );
       case 'Dikirim':
-        return Row(
-          children: [
-            OutlinedButton.icon(
-              onPressed: onUpdateTracking,
-              icon: const Icon(Icons.edit_location_alt_outlined, size: 16),
-              label: const Text('Lokasi'),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(40),
-                  backgroundColor: const Color(0xFF067647),
-                ),
-                onPressed: () => onChangeStatus('Selesai'),
-                child: const Text('Tandai Selesai'),
-              ),
-            ),
-          ],
+        return _pair(
+          _secondary('Update Lokasi', onUpdateTracking),
+          _primary(
+            'Tandai Selesai',
+            const Color(0xFF067647),
+            () => onChangeStatus('Selesai'),
+          ),
         );
       default:
         return const SizedBox.shrink();
     }
+  }
+}
+
+/// Konfirmasi pembatalan oleh admin. Mengembalikan alasan pembatalan, atau
+/// null jika admin mengurungkan niatnya.
+class _CancelOrderDialog extends StatefulWidget {
+  final OrderModel order;
+
+  const _CancelOrderDialog({required this.order});
+
+  @override
+  State<_CancelOrderDialog> createState() => _CancelOrderDialogState();
+}
+
+class _CancelOrderDialogState extends State<_CancelOrderDialog> {
+  final _reasonCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _reasonCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final reason = _reasonCtrl.text.trim();
+    Navigator.pop(context, reason.isEmpty ? 'Dibatalkan oleh admin' : reason);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isPaid = widget.order.status == 'Diproses';
+    return AlertDialog(
+      title: const Text('Batalkan Pesanan?'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${widget.order.orderNumber} akan dibatalkan dan stok produk '
+              'dikembalikan. Tindakan ini tidak dapat diurungkan.',
+            ),
+            if (isPaid) ...[
+              const SizedBox(height: 12),
+              const Text(
+                'Pesanan ini sudah diproses. Jika pelanggan sudah membayar, '
+                'dana harus dikembalikan secara manual.',
+                style: TextStyle(
+                  color: DigiTheme.discountRed,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            TextField(
+              controller: _reasonCtrl,
+              maxLength: 200,
+              decoration: const InputDecoration(
+                labelText: 'Alasan (opsional)',
+                hintText: 'Mis. Stok barang rusak',
+                helperText: 'Alasan ini dapat dilihat pelanggan.',
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Kembali'),
+        ),
+        TextButton(
+          onPressed: _submit,
+          style: TextButton.styleFrom(foregroundColor: DigiTheme.discountRed),
+          child: const Text('Ya, Batalkan'),
+        ),
+      ],
+    );
+  }
+}
+
+typedef _TrackingInput = ({
+  String trackingNumber,
+  String title,
+  String location,
+  String description,
+});
+
+/// Controller dimiliki oleh State dialog ini, sehingga baru di-dispose setelah
+/// animasi tutup selesai dan TextField benar-benar dilepas dari widget tree.
+class _TrackingUpdateDialog extends StatefulWidget {
+  final OrderModel order;
+
+  const _TrackingUpdateDialog({required this.order});
+
+  @override
+  State<_TrackingUpdateDialog> createState() => _TrackingUpdateDialogState();
+}
+
+class _TrackingUpdateDialogState extends State<_TrackingUpdateDialog> {
+  late final _resiCtrl =
+      TextEditingController(text: widget.order.trackingNumber ?? '');
+  late final _locationCtrl =
+      TextEditingController(text: widget.order.lastLocation ?? '');
+  final _titleCtrl = TextEditingController(text: 'Paket dalam Perjalanan');
+  final _descCtrl = TextEditingController();
+
+  @override
+  void dispose() {
+    _resiCtrl.dispose();
+    _locationCtrl.dispose();
+    _titleCtrl.dispose();
+    _descCtrl.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    Navigator.pop<_TrackingInput>(context, (
+      trackingNumber: _resiCtrl.text.trim(),
+      title: _titleCtrl.text.trim(),
+      location: _locationCtrl.text.trim(),
+      description: _descCtrl.text.trim(),
+    ));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('Update Resi • ${widget.order.orderNumber}'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _resiCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Nomor Resi',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _titleCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Judul Status',
+                hintText: 'Mis. Paket Tiba di Hub Bandung',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _locationCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Lokasi Saat Ini',
+                hintText: 'Mis. Sorting Center Bandung',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _descCtrl,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Catatan (opsional)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Batal'),
+        ),
+        ElevatedButton(
+          onPressed: _submit,
+          child: const Text('Simpan'),
+        ),
+      ],
+    );
   }
 }
