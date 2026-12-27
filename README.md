@@ -153,6 +153,7 @@ test/              # Unit test dan widget test
 
 ## Dokumentasi
 
+- [Buku saku lengkap (HTML)](docs/DOKUMENTASI_DIGISTORE.html), unduh lalu buka di browser
 - [Buku panduan pengguna](docs/BUKU_PANDUAN_PENGGUNA.md)
 - [API dan database](docs/DOKUMENTASI_API_DAN_DATABASE.md)
 - [Pengujian dan catatan bug](docs/TABEL_PENGUJIAN_DAN_BUG.md)
