@@ -144,6 +144,41 @@ void main() {
     });
   }
 
+  testWidgets('pesanan tanpa tautan bayar tetap punya tombol Bayar',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(480, 900);
+    addTearDown(tester.view.reset);
+    final order = orderWith('Menunggu Pembayaran');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          // Tanpa layanan Midtrans, permintaan tautan pasti gagal.
+          orderRepositoryProvider.overrideWithValue(
+            OrderRepository(
+              auth: _FakeAuth(),
+              firestore: FakeFirebaseFirestore(),
+            ),
+          ),
+          userOrdersProvider.overrideWith((ref) => Stream.value([order])),
+        ],
+        child: MaterialApp(
+          theme: DigiTheme.lightTheme,
+          home: const OrderTrackingScreen(),
+        ),
+      ),
+    );
+    // Gambar produk terus memutar indikator, jadi tidak ditunggu selesai.
+    await tester.pump(const Duration(milliseconds: 500));
+    final pay = find.widgetWithText(ElevatedButton, 'Bayar');
+    await tester.tap(pay);
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('Pembayaran belum bisa dibuka'), findsOneWidget);
+    // Tombol aktif lagi sehingga pelanggan bisa mencoba ulang.
+    expect(tester.widget<ElevatedButton>(pay).onPressed, isNotNull);
+  });
+
   testWidgets('pesanan yang sudah dikirim tidak bisa dibatalkan',
       (tester) async {
     await pumpScreen(tester, 'Dikirim');

@@ -5,6 +5,15 @@ const midtrans = require('../lib/midtrans');
 
 class OrderError extends Error {}
 
+const PAYMENT_MINUTES = 24 * 60;
+
+/** Sisa waktu bayar dalam menit, dihitung sejak pesanan dibuat. */
+function minutesLeft(createdAt) {
+  if (!createdAt?.toMillis) return PAYMENT_MINUTES;
+  const elapsed = Math.floor((Date.now() - createdAt.toMillis()) / 60000);
+  return Math.min(PAYMENT_MINUTES, PAYMENT_MINUTES - elapsed);
+}
+
 /** Menghitung ulang tagihan dari Firestore; angka dari aplikasi tidak dipercaya. */
 async function trustedOrder(orderNumber) {
   const doc = await findOrder(orderNumber);
@@ -12,6 +21,10 @@ async function trustedOrder(orderNumber) {
   const order = doc.data();
   if (order.status !== WAITING) {
     throw new OrderError('Pesanan ini sudah tidak menunggu pembayaran.');
+  }
+  const expiryMinutes = minutesLeft(order.createdAt);
+  if (expiryMinutes < 1) {
+    throw new OrderError('Batas waktu pembayaran sudah berakhir.');
   }
 
   const items = Array.isArray(order.items) ? order.items : [];
@@ -58,6 +71,7 @@ async function trustedOrder(orderNumber) {
     customerName: order.customerName,
     customerEmail: order.customerEmail,
     customerAddress: order.shippingAddress,
+    expiryMinutes,
   };
 }
 
@@ -138,7 +152,11 @@ module.exports = async function handler(req, res) {
       },
       // Sama dengan batas 24 jam di aplikasi, agar pesanan yang sudah
       // dibatalkan tidak bisa dibayar lagi.
-      expiry: { start_time: jakartaTime(new Date()), unit: 'hour', duration: 24 },
+      expiry: {
+        start_time: jakartaTime(new Date()),
+        unit: 'minute',
+        duration: hasFirestore() ? order.expiryMinutes : PAYMENT_MINUTES,
+      },
       callbacks: {
         finish: 'https://digistore.app/payment/finish',
       },

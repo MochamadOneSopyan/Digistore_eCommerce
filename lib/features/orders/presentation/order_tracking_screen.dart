@@ -22,6 +22,9 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
 
+  /// Pesanan yang halaman pembayarannya sedang dibuka.
+  String? _payingOrderId;
+
   @override
   void dispose() {
     _searchCtrl.dispose();
@@ -49,29 +52,47 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
     WidgetRef ref,
     OrderModel order,
   ) async {
-    final paymentUrl = order.paymentUrl;
-    if (paymentUrl == null || paymentUrl.isEmpty) return;
+    if (_payingOrderId != null) return;
+    setState(() => _payingOrderId = order.id);
+    try {
+      final repository = ref.read(orderRepositoryProvider);
+      final savedUrl = order.paymentUrl ?? '';
+      final paymentUrl = savedUrl.isNotEmpty
+          ? savedUrl
+          : await repository.createPaymentLink(order);
+      if (!context.mounted) return;
 
-    final result = await Navigator.push<MidtransTransactionStatus?>(
-      context,
-      MaterialPageRoute(
-        builder: (_) => MidtransPaymentScreen(
-          orderNumber: order.orderNumber,
-          snapUrl: paymentUrl,
+      final result = await Navigator.push<MidtransTransactionStatus?>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MidtransPaymentScreen(
+            orderNumber: order.orderNumber,
+            snapUrl: paymentUrl,
+          ),
         ),
-      ),
-    );
+      );
+      if (result == null) return;
 
-    if (result != null) {
-      final mappedStatus = await ref
-          .read(orderRepositoryProvider)
-          .syncMidtransStatus(orderId: order.id, status: result);
-
+      final mappedStatus = await repository.syncMidtransStatus(
+        orderId: order.id,
+        status: result,
+      );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Status pesanan ${order.orderNumber}: $mappedStatus')),
         );
       }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Pembayaran belum bisa dibuka: $e'),
+            backgroundColor: DigiTheme.discountRed,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _payingOrderId = null);
     }
   }
 
@@ -561,6 +582,7 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                               onPressed: () => _refreshPaymentStatus(context, ref, order),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: DigiTheme.inkPrimary,
+                                padding: const EdgeInsets.symmetric(horizontal: 8),
                                 side: const BorderSide(color: DigiTheme.borderSubtle),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),
@@ -569,22 +591,21 @@ class _OrderTrackingScreenState extends ConsumerState<OrderTrackingScreen> {
                               child: const Text('Cek Status'),
                             ),
                           ),
-                          if (order.paymentUrl != null &&
-                              order.paymentUrl!.isNotEmpty) ...[
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: () => _resumePayment(context, ref, order),
-                                style: ElevatedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(40),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: _payingOrderId == null
+                                  ? () => _resumePayment(context, ref, order)
+                                  : null,
+                              style: ElevatedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(40),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
-                                child: const Text('Bayar'),
                               ),
+                              child: const Text('Bayar'),
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ],

@@ -141,6 +141,31 @@ class OrderRepository {
     return mappedStatus;
   }
 
+  /// Meminta tautan pembayaran untuk pesanan yang belum memilikinya, misalnya
+  /// karena koneksi terputus saat checkout, lalu menyimpannya di pesanan.
+  Future<String> createPaymentLink(OrderModel order) async {
+    final midtrans = midtransService;
+    if (midtrans == null) throw 'Layanan pembayaran tidak tersedia.';
+    if (order.isPaymentExpired()) throw 'Batas waktu pembayaran sudah berakhir.';
+
+    final snap = await midtrans.createSnapTransaction(
+      orderId: order.orderNumber,
+      grossAmount: order.totalAmount,
+      items: order.items,
+      shippingCost: order.shippingCost,
+      shippingMethod: order.shippingMethod,
+      customerName: order.customerName ?? '',
+      customerEmail: order.customerEmail ?? '',
+      customerAddress: order.shippingAddress,
+      pointsDiscount: order.pointsDiscount,
+    );
+    await firestore
+        .collection('orders')
+        .doc(order.id)
+        .update({'paymentUrl': snap.redirectUrl});
+    return snap.redirectUrl;
+  }
+
   /// Membatalkan pesanan yang masih menunggu pembayaran dan mengembalikan stok produk.
   Future<void> cancelOrderAndRestoreStock(String orderId) async {
     final snap = await firestore.collection('orders').doc(orderId).get();

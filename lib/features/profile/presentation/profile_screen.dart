@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show Blob;
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:digistore/core/constants/app_theme.dart';
@@ -14,6 +13,7 @@ import 'package:digistore/features/rewards/domain/points_wallet.dart';
 import 'package:digistore/features/rewards/presentation/points_progress.dart';
 import 'package:digistore/features/profile/presentation/saved_addresses_screen.dart';
 import 'package:digistore/features/profile/presentation/widgets/profile_photo_editor.dart';
+import 'package:digistore/features/wishlist/presentation/wishlist_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   final ValueChanged<int>? onSwitchTab;
@@ -47,7 +47,7 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = ref.watch(authStateProvider).value;
     final profileAsync = ref.watch(userProfileProvider);
     final addressesAsync = ref.watch(userAddressesProvider);
 
@@ -204,12 +204,13 @@ class ProfileScreen extends ConsumerWidget {
 
           const SizedBox(height: 16),
 
-          // Menu Pintasan
-          Container(
-            decoration: BoxDecoration(
-              color: DigiTheme.surface,
+          // Menu Pintasan. Memakai Material supaya efek ketukan terlihat.
+          Material(
+            color: DigiTheme.surface,
+            clipBehavior: Clip.antiAlias,
+            shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: DigiTheme.borderSubtle),
+              side: const BorderSide(color: DigiTheme.borderSubtle),
             ),
             child: Column(
               children: [
@@ -241,6 +242,22 @@ class ProfileScreen extends ConsumerWidget {
                   title: const Text('Pesanan Saya', style: TextStyle(fontWeight: FontWeight.w600)),
                   trailing: const Icon(Icons.chevron_right_rounded, color: DigiTheme.inkSecondary),
                   onTap: () => onSwitchTab?.call(2),
+                ),
+                const Divider(height: 1, color: DigiTheme.borderSubtle),
+                ListTile(
+                  leading: const Icon(Icons.favorite_border_rounded, color: DigiTheme.inkPrimary),
+                  title: const Text('Favorit Saya', style: TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: const Text(
+                    'Produk yang disimpan di HP ini',
+                    style: TextStyle(fontSize: 12, color: DigiTheme.inkSecondary),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded, color: DigiTheme.inkSecondary),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const WishlistScreen()),
+                    );
+                  },
                 ),
                 if (isAdmin) ...[
                   const Divider(height: 1, color: DigiTheme.borderSubtle),

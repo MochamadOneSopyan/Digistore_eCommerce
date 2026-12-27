@@ -28,7 +28,7 @@ Versi Dokumen: `1.0.0` (sesuai aplikasi DigiStore `v1.0.0+1`)
 1. Buka aplikasi **DigiStore**.
 2. **Mendaftar Akun Baru:** Tekan tautan **Daftar** di layar Login → isi Nama, Email, No. Telepon, dan Password → tekan **Daftar**.
 3. **Masuk:** Isi Email & Password yang terdaftar lalu tekan **Masuk**, atau tekan tombol **Masuk dengan Google**.
-4. **Lupa Password:** Tekan **Lupa Password?**, masukkan email terdaftar, lalu ikuti tautan reset yang dikirim ke email.
+4. **Lupa Password:** Tekan **Lupa Password?**, masukkan email terdaftar, lalu masukkan kode OTP 6 digit dari email dan buat kata sandi baru.
 5. **Keluar (Logout):** Buka tab **Saya** → gulir ke bawah → tekan **Keluar** → konfirmasi pada dialog.
 
 > `[Screenshot: Halaman Login, Register, dan Lupa Password]`
@@ -58,7 +58,7 @@ Versi Dokumen: `1.0.0` (sesuai aplikasi DigiStore `v1.0.0+1`)
 > `[Screenshot: Beranda dan Rincian Perangkat]`
 
 ### 5.2 Mengelola Wishlist Offline (SQLite)
-1. Buka halaman **Wishlist** dari ikon favorit.
+1. Buka tab **Saya** → **Favorit Saya**.
 2. Produk yang disimpan tetap dapat dilihat meskipun perangkat sedang *offline*.
 3. Pengguna dapat menambahkan/mengedit catatan pribadi pada tiap produk atau menghapus produk dari daftar.
 
@@ -74,11 +74,11 @@ Versi Dokumen: `1.0.0` (sesuai aplikasi DigiStore `v1.0.0+1`)
 > `[Screenshot: Halaman Checkout dan AddressMapPickerScreen]`
 
 ### 5.4 Membayar dengan Midtrans Sandbox
-1. Di halaman **Checkout**, pilih metode pengiriman (**Kurir Ekspres Rp 25.000** atau **Ambil di Gerai Gratis**).
+1. Di halaman **Checkout**, pilih metode pengiriman (ongkir dihitung dari jarak alamat, atau gratis dengan **Ambil di Gerai Resmi DigiStore**).
 2. Tekan **Buat Pesanan & Bayar (Midtrans)**.
 3. Pada layar **WebView Midtrans Snap**, pilih metode pembayaran simulasi (mis. Virtual Account / GoPay / QRIS).
 4. Selesaikan simulasi pembayaran melalui halaman **Midtrans Payment Simulator**, lalu tekan **Selesai**.
-5. Buka tab **Pesanan** untuk memastikan status berubah dari `Menunggu Pembayaran` menjadi `Diproses` (tekan **Cek Status** jika belum berubah).
+5. Buka tab **Pesanan** untuk memastikan status berubah dari `Menunggu Pembayaran` menjadi `Diproses` (tekan **Cek Status** jika belum berubah). Jika halaman pembayaran sempat gagal dimuat, tekan **Bayar** untuk membukanya lagi.
 
 > `[Screenshot: WebView Midtrans Snap dan Halaman Pesanan]`
 

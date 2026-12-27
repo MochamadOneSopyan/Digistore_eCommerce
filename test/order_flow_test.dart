@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:digistore/features/auth/data/auth_repository.dart';
+import 'package:digistore/features/cart/domain/cart_item_model.dart';
 import 'package:digistore/features/checkout/data/midtrans_service.dart';
 import 'package:digistore/features/checkout/data/shipping_service.dart';
 import 'package:digistore/features/home/data/catalog_repository.dart';
@@ -29,6 +30,33 @@ class _FakeMidtrans extends MidtransService {
   final bool synced;
   final bool fails;
   _FakeMidtrans(this.status, {this.synced = false, this.fails = false});
+
+  Map<String, Object>? requested;
+
+  @override
+  Future<MidtransSnapResponse> createSnapTransaction({
+    required String orderId,
+    required int grossAmount,
+    required List<CartItemModel> items,
+    required int shippingCost,
+    required String shippingMethod,
+    required String customerName,
+    required String customerEmail,
+    required String customerAddress,
+    int pointsDiscount = 0,
+  }) async {
+    if (fails) throw 'offline';
+    requested = {
+      'orderId': orderId,
+      'grossAmount': grossAmount,
+      'items': items.length,
+      'pointsDiscount': pointsDiscount,
+    };
+    return const MidtransSnapResponse(
+      token: 't',
+      redirectUrl: 'https://app.sandbox.midtrans.com/snap/v4/t',
+    );
+  }
 
   @override
   Future<MidtransTransactionStatus?> getTransactionStatus(String id) async {
@@ -189,6 +217,41 @@ void main() {
       final product = await read('products/p');
       expect(product['stock'], 10);
       expect(product['colorVariants'], _colors(5, 5));
+    });
+
+    test('tautan bayar yang hilang bisa diminta ulang', () async {
+      await seed();
+      await db.doc('orders/o').update({
+        'createdAt': Timestamp.now(),
+        'pointsUsed': 10,
+        'pointsDiscount': 10,
+      });
+      final order = OrderModel.fromMap(await read('orders/o'), 'o');
+      await expectLater(
+        repo(_FakeMidtrans(null, fails: true)).createPaymentLink(order),
+        throwsA('offline'),
+      );
+      expect((await read('orders/o'))['paymentUrl'], isNull);
+
+      final midtrans = _FakeMidtrans(null);
+      final url = await repo(midtrans).createPaymentLink(order);
+      expect((await read('orders/o'))['paymentUrl'], url);
+      expect(midtrans.requested, {
+        'orderId': 'DGS-20261226-7K3Q',
+        'grossAmount': 1,
+        'items': 2,
+        'pointsDiscount': 10,
+      });
+    });
+
+    test('tautan bayar tidak dibuat setelah lewat 24 jam', () async {
+      final order = await seed();
+      final midtrans = _FakeMidtrans(null);
+      await expectLater(
+        repo(midtrans).createPaymentLink(order),
+        throwsA(contains('berakhir')),
+      );
+      expect(midtrans.requested, isNull);
     });
 
     test('poin yang dipakai kembali sekali saat pesanan batal', () async {

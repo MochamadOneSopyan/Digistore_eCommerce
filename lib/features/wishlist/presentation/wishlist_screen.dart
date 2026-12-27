@@ -6,6 +6,7 @@ import 'package:digistore/core/database/local_database_service.dart';
 import 'package:digistore/core/motion/digi_motion.dart';
 import 'package:digistore/core/utils/currency_formatter.dart';
 import 'package:digistore/features/home/data/catalog_repository.dart';
+import 'package:digistore/features/home/domain/product_model.dart';
 import 'package:digistore/features/product/presentation/product_detail_screen.dart';
 
 class WishlistScreen extends ConsumerStatefulWidget {
@@ -26,13 +27,41 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
   }
 
   Future<void> _loadWishlist() async {
-    final list = await ref.read(localDatabaseServiceProvider).getWishlistItems();
-    if (mounted) {
-      setState(() {
-        _wishlist = list;
-        _isLoading = false;
-      });
+    try {
+      final list = await ref.read(localDatabaseServiceProvider).getWishlistItems();
+      if (mounted) setState(() => _wishlist = list);
+    } catch (e) {
+      _showMessage('Gagal memuat favorit: $e');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  void _showMessage(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _openProduct(WishlistItem item) async {
+    ProductModel? product;
+    try {
+      product = await ref
+          .read(catalogRepositoryProvider)
+          .getProductById(item.productId);
+    } catch (_) {
+      _showMessage('Rincian produk belum bisa dibuka. Periksa koneksi internet.');
+      return;
+    }
+    if (!mounted) return;
+    if (product == null) {
+      _showMessage('${item.productName} sudah tidak dijual.');
+      return;
+    }
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product!)),
+    );
+    if (mounted) await _loadWishlist();
   }
 
   Future<void> _deleteItem(String productId) async {
@@ -167,21 +196,7 @@ class _WishlistScreenState extends ConsumerState<WishlistScreen> {
                           : 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=500';
 
                       return MotionSpringTap(
-                        onTap: () async {
-                          final product = await ref
-                              .read(catalogRepositoryProvider)
-                              .getProductById(item.productId);
-                          if (!context.mounted) return;
-                          if (product != null) {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ProductDetailScreen(product: product),
-                              ),
-                            );
-                            _loadWishlist();
-                          }
-                        },
+                        onTap: () => _openProduct(item),
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(

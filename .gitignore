@@ -62,3 +62,8 @@ firebase-debug.log
 .agents/
 .claude/
 skills-lock.json
+
+# Kunci service account Firebase (akses penuh ke database)
+*firebase-adminsdk*.json
+*service-account*.json
+*serviceAccount*.json
