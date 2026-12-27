@@ -313,6 +313,18 @@ class OrderRepository {
         });
       }
 
+      // Poin yang dipakai kembali ke dompet pembeli bersama stoknya.
+      final pointsUsed = (orderData['pointsUsed'] as num?)?.toInt() ?? 0;
+      if (shouldRestore && pointsUsed > 0) {
+        transaction.update(
+          firestore.collection('wallets').doc(orderData['userId'] as String),
+          {
+            'pointsSpent': FieldValue.increment(-pointsUsed),
+            'lastOrderId': orderId,
+          },
+        );
+      }
+
       final statusChanged = currentStatus != newStatus;
       final event = _defaultEventForStatus(newStatus, orderData);
 

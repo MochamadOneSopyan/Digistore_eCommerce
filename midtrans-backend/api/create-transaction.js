@@ -1,6 +1,6 @@
 const { getAdmin, hasFirestore } = require('../lib/firebase');
 const { findOrder, WAITING } = require('../lib/orders');
-const { unitPrice, shippingCost } = require('../lib/pricing');
+const { unitPrice, shippingCost, pointsDiscount } = require('../lib/pricing');
 const midtrans = require('../lib/midtrans');
 
 class OrderError extends Error {}
@@ -37,11 +37,13 @@ async function trustedOrder(orderNumber) {
   });
 
   const expectedShipping = shippingCost(order.courierCode, order.latitude, order.longitude);
+  const discount = pointsDiscount(order);
   // Toleransi satu langkah pembulatan antara Dart dan JavaScript.
   if (
     expectedShipping === null ||
+    discount === null ||
     Math.abs(expectedShipping - order.shippingCost) > 1000 ||
-    subtotal + order.shippingCost !== order.totalAmount
+    subtotal + order.shippingCost - discount !== order.totalAmount
   ) {
     throw new OrderError('Total pesanan tidak sesuai. Silakan buat pesanan baru.');
   }
@@ -51,6 +53,7 @@ async function trustedOrder(orderNumber) {
     grossAmount: order.totalAmount,
     items,
     shippingCost: order.shippingCost,
+    pointsDiscount: discount,
     shippingMethod: order.shippingMethod,
     customerName: order.customerName,
     customerEmail: order.customerEmail,
@@ -105,6 +108,16 @@ module.exports = async function handler(req, res) {
         price: Math.round(Number(order.shippingCost)),
         quantity: 1,
         name: String(order.shippingMethod || 'Pengiriman').slice(0, 50),
+      });
+    }
+
+    // Jumlah rincian harus sama dengan total, jadi potongan ditulis negatif.
+    if (Number(order.pointsDiscount) > 0) {
+      itemDetails.push({
+        id: 'POINTS',
+        price: -Math.round(Number(order.pointsDiscount)),
+        quantity: 1,
+        name: 'Potongan Poin Game',
       });
     }
 

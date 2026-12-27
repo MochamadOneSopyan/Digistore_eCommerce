@@ -10,6 +10,7 @@ import 'package:digistore/features/home/domain/product_model.dart';
 import 'package:digistore/features/orders/data/order_repository.dart';
 import 'package:digistore/features/orders/domain/order_model.dart';
 import 'package:digistore/features/orders/domain/stock_calculator.dart';
+import 'package:digistore/features/rewards/domain/points_wallet.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -188,6 +189,17 @@ void main() {
       final product = await read('products/p');
       expect(product['stock'], 10);
       expect(product['colorVariants'], _colors(5, 5));
+    });
+
+    test('poin yang dipakai kembali sekali saat pesanan batal', () async {
+      await seed();
+      await db.doc('orders/o').update({'pointsUsed': 10, 'pointsDiscount': 10});
+      await db.doc('wallets/u').set({'playSeconds': 7200, 'pointsSpent': 10});
+      final repository = repo(_FakeMidtrans(null));
+      await repository.cancelOrderAndRestoreStock('o');
+      await repository.updateOrderStatus(orderId: 'o', newStatus: 'Dibatalkan');
+      final wallet = PointsWallet.fromMap(await read('wallets/u'));
+      expect(wallet.balance, 20);
     });
 
     test('pembayaran gagal mengembalikan stok; pesanan lama tanpa stok warna',

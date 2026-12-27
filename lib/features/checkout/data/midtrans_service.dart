@@ -69,6 +69,7 @@ class MidtransService {
     required String customerName,
     required String customerEmail,
     required String customerAddress,
+    int pointsDiscount = 0,
   }) async {
     if (!MidtransConfig.isConfigured) {
       throw 'URL backend Midtrans belum dikonfigurasi.';
@@ -94,6 +95,7 @@ class MidtransService {
       'customerEmail':
           customerEmail.isNotEmpty ? customerEmail : 'customer@digistore.app',
       'customerAddress': customerAddress,
+      if (pointsDiscount > 0) 'pointsDiscount': pointsDiscount,
     };
 
     final response = await http.post(

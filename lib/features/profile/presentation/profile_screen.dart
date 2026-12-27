@@ -9,6 +9,9 @@ import 'package:digistore/features/orders/presentation/admin_orders_screen.dart'
 import 'package:digistore/features/product/presentation/admin_stock_screen.dart';
 import 'package:digistore/features/profile/data/profile_repository.dart';
 import 'package:digistore/features/profile/presentation/edit_profile_screen.dart';
+import 'package:digistore/features/rewards/data/points_repository.dart';
+import 'package:digistore/features/rewards/domain/points_wallet.dart';
+import 'package:digistore/features/rewards/presentation/points_progress.dart';
 import 'package:digistore/features/profile/presentation/saved_addresses_screen.dart';
 import 'package:digistore/features/profile/presentation/widgets/profile_photo_editor.dart';
 
@@ -58,6 +61,8 @@ class ProfileScreen extends ConsumerWidget {
     final isAdmin = (data?['role'] as String?) == 'admin';
     final initial = name.isNotEmpty ? name[0].toUpperCase() : 'D';
     final photo = data?['photo'];
+    final wallet =
+        ref.watch(pointsWalletProvider).value ?? const PointsWallet();
     final addressCount = addressesAsync.value?.length ?? 0;
 
     return Scaffold(
@@ -134,6 +139,19 @@ class ProfileScreen extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // Poin dari bermain game
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: DigiTheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: DigiTheme.borderSubtle),
+            ),
+            child: PointsProgress(wallet: wallet),
           ),
 
           const SizedBox(height: 16),

@@ -14,6 +14,10 @@ Aplikasi belanja smartphone, tablet, dan laptop untuk Android. Dibuat dengan Flu
 | :---: | :---: | :---: |
 | <img src="docs/screenshots/pesanan.png" width="230" alt="Halaman Pesanan"> | <img src="docs/screenshots/profil.png" width="230" alt="Halaman Profil"> | <img src="docs/screenshots/admin.png" width="230" alt="Halaman Panel Admin"> |
 
+| Game: Pasukan | Game: Bos | Game: Senjata |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/game_pasukan.png" width="230" alt="Mini-game: pasukan"> | <img src="docs/screenshots/game_bos.png" width="230" alt="Mini-game: bos"> | <img src="docs/screenshots/game_senjata.png" width="230" alt="Mini-game: senjata baru"> |
+
 Data pada gambar adalah data contoh.
 
 ## Fitur
@@ -27,7 +31,8 @@ Data pada gambar adalah data contoh.
 - Pembayaran Midtrans Snap di dalam aplikasi
 - Riwayat pesanan, pelacakan status, notifikasi, dan email transaksi
 - Profil dengan foto dari kamera atau galeri
-- Mini-game *survival* dengan kontrol sentuh dan giroskop
+- Mini-game *survival* dengan karakter 3D, empat jenis senjata, dua jalur kiri-kanan, serta kontrol sentuh dan giroskop
+- Poin belanja: setiap 60 menit bermain mendapat 10 poin (1 poin = Rp1), bisa ditukar saat checkout
 
 **Admin**
 
@@ -123,7 +128,7 @@ flutter analyze
 flutter test
 ```
 
-Tes otomatis mencakup model data, format Rupiah, pemetaan status Midtrans, perhitungan mini-game, tata letak halaman masuk dan daftar, alur stok dan status pesanan, panel pesanan admin, serta foto profil. Hasil pengujian manual ada di [tabel pengujian](docs/TABEL_PENGUJIAN_DAN_BUG.md).
+Tes otomatis mencakup model data, format Rupiah, pemetaan status Midtrans, mini-game yang dimainkan otomatis sampai selesai, tata letak halaman masuk dan daftar, alur stok dan status pesanan, panel pesanan admin, foto profil, serta poin game. Hasil pengujian manual ada di [tabel pengujian](docs/TABEL_PENGUJIAN_DAN_BUG.md).
 
 ## Build APK
 
@@ -141,6 +146,7 @@ lib/
 └── features/    # auth, home, product, cart, checkout, orders,
                  # profile, wishlist, game
 midtrans-backend/  # API pembayaran, OTP, dan email (Vercel)
+tool/game_art/     # Pembuat gambar mini-game (C++ dan Python)
 docs/              # Panduan, dokumentasi API, dan pengujian
 test/              # Unit test dan widget test
 ```

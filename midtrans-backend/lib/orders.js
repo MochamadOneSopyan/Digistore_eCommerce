@@ -107,6 +107,14 @@ async function syncOrder(midtrans) {
         );
       }
       update.stockRestored = true;
+
+      const pointsUsed = Math.trunc(Number(order.pointsUsed) || 0);
+      if (pointsUsed > 0) {
+        tx.update(firestore.collection('wallets').doc(order.userId), {
+          pointsSpent: FieldValue.increment(-pointsUsed),
+          lastOrderId: doc.id,
+        });
+      }
     }
 
     update.status = target;

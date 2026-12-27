@@ -17,6 +17,9 @@ rules_version = '2';
 //                             stok produk bersama pesanannya sendiri.
 // orders/{id}                 Pesanan. Total dan status "Diproses" diverifikasi
 //                             backend, bukan aturan ini.
+// wallets/{uid}               Poin dari bermain game. Saldo = poin dari waktu main
+//                             (10 poin per 3600 detik) dikurangi poin terpakai.
+//   playSeconds, pointsSpent: int, updatedAt: timestamp, lastOrderId: string
 // rate_limits, used_tokens    Hanya untuk backend (Admin SDK).
 //
 // ===============================================================
@@ -111,12 +114,63 @@ service cloud.firestore {
         && isValidOrderItem(items, 18) && isValidOrderItem(items, 19);
     }
 
+    // ---------- Poin ----------
+
+    function walletPath(userId) {
+      return /databases/$(database)/documents/wallets/$(userId);
+    }
+
+    // Waktu main tidak bisa bertambah lebih cepat daripada waktu nyata.
+    function isPlayTimeAdded() {
+      let added = request.resource.data.playSeconds - resource.data.playSeconds;
+      return changedOnly(['playSeconds', 'updatedAt'])
+        && request.resource.data.playSeconds is int
+        && added > 0 && added <= 900
+        && request.resource.data.updatedAt == request.time
+        && resource.data.updatedAt + duration.value(added, 's') <= request.time;
+    }
+
+    function isPointSpend() {
+      let data = request.resource.data;
+      return changedOnly(['pointsSpent', 'lastOrderId'])
+        && data.pointsSpent is int
+        && data.pointsSpent > resource.data.pointsSpent
+        && data.pointsSpent <= int(data.playSeconds / 3600) * 10
+        && text(data, 'lastOrderId', 128);
+    }
+
+    // Poin kembali sekali saja, bersama pembatalan pesanan yang memakainya.
+    function isPointRefund(userId) {
+      let orderPath = /databases/$(database)/documents/orders/$(request.resource.data.lastOrderId);
+      let before = get(orderPath).data;
+      let after = getAfter(orderPath).data;
+      return changedOnly(['pointsSpent', 'lastOrderId'])
+        && before.userId == userId
+        && (request.auth.uid == userId || isAdmin())
+        && before.status != 'Dibatalkan' && after.status == 'Dibatalkan'
+        && before.get('stockRestored', false) == false && after.stockRestored == true
+        && before.pointsUsed > 0
+        && request.resource.data.pointsSpent == resource.data.pointsSpent - before.pointsUsed;
+    }
+
+    // Potongan 1 poin = Rp1 dan harus benar-benar mengurangi dompet dalam
+    // transaksi yang sama. lastOrderId mencegah satu potongan dipakai dua kali.
+    function isValidPointsUse(data, orderId) {
+      return !data.keys().hasAny(['pointsUsed', 'pointsDiscount'])
+        || (data.pointsUsed is int && data.pointsUsed > 0
+          && data.pointsDiscount == data.pointsUsed
+          && getAfter(walletPath(data.userId)).data.lastOrderId == orderId
+          && getAfter(walletPath(data.userId)).data.pointsSpent
+            == get(walletPath(data.userId)).data.pointsSpent + data.pointsUsed);
+    }
+
     function isValidNewOrder(data) {
       return data.keys().hasOnly([
           'orderNumber', 'userId', 'customerName', 'customerEmail', 'items',
           'shippingMethod', 'courierCode', 'shippingCost', 'trackingNumber',
           'lastLocation', 'trackingHistory', 'shippingAddress', 'latitude',
-          'longitude', 'totalAmount', 'status', 'variantStockTracked', 'createdAt'
+          'longitude', 'totalAmount', 'status', 'variantStockTracked', 'createdAt',
+          'pointsUsed', 'pointsDiscount'
         ])
         && data.userId == request.auth.uid
         && data.orderNumber is string && data.orderNumber.matches('^DGS-[0-9]{8}-[0-9A-Z]{4}$')
@@ -225,6 +279,18 @@ service cloud.firestore {
       }
     }
 
+    match /wallets/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['playSeconds', 'pointsSpent', 'updatedAt'])
+        && request.resource.data.playSeconds == 0
+        && request.resource.data.pointsSpent == 0
+        && request.resource.data.updatedAt == request.time;
+      allow update: if (isOwner(userId) && (isPlayTimeAdded() || isPointSpend()))
+        || (isAuthenticated() && isPointRefund(userId));
+      allow delete: if false;
+    }
+
     match /brands/{brandId} {
       allow read: if isAuthenticated();
       allow write: if isAdmin();
@@ -243,11 +309,12 @@ service cloud.firestore {
 
     match /orders/{orderId} {
       allow read: if isAuthenticated() && (resource.data.userId == request.auth.uid || isAdmin());
-      allow create: if isAuthenticated() && isValidNewOrder(request.resource.data);
+      allow create: if isAuthenticated() && isValidNewOrder(request.resource.data)
+        && isValidPointsUse(request.resource.data, orderId);
       allow update: if isAuthenticated() && (
         (resource.data.userId == request.auth.uid && isValidCustomerOrderUpdate())
         || (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys()
-          .hasAny(['userId', 'orderNumber', 'items', 'totalAmount', 'createdAt']))
+          .hasAny(['userId', 'orderNumber', 'items', 'totalAmount', 'createdAt', 'pointsUsed', 'pointsDiscount']))
       );
       allow delete: if false;
     }

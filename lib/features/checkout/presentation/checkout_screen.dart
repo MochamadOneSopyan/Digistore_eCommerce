@@ -20,6 +20,9 @@ import 'package:digistore/features/home/domain/product_model.dart';
 import 'package:digistore/features/orders/data/order_repository.dart';
 import 'package:digistore/features/orders/domain/stock_calculator.dart';
 import 'package:digistore/features/orders/presentation/order_tracking_screen.dart';
+import 'package:digistore/features/rewards/data/points_repository.dart';
+import 'package:digistore/features/rewards/domain/points_wallet.dart';
+import 'package:digistore/features/rewards/presentation/points_redeem_tile.dart';
 
 class CheckoutScreen extends ConsumerStatefulWidget {
   final List<CartItemModel> cartItems;
@@ -43,6 +46,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   double? _selectedLongitude;
   bool _isLocating = false;
   bool _isProcessing = false;
+  bool _usePoints = false;
 
   ShippingOption get _selectedShipping =>
       ShippingService.findByCode(_selectedCourierCode);
@@ -55,7 +59,17 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         targetLng: _selectedLongitude,
       );
 
-  int get _grandTotal => widget.totalPrice + _shippingCost;
+  int get _totalBeforePoints => widget.totalPrice + _shippingCost;
+
+  int get _redeemablePoints =>
+      (ref.read(pointsWalletProvider).value ?? const PointsWallet())
+          .redeemableFor(_totalBeforePoints);
+
+  int get _pointsUsed => _usePoints ? _redeemablePoints : 0;
+
+  int get _pointsDiscount => PointsWallet.toRupiah(_pointsUsed);
+
+  int get _grandTotal => _totalBeforePoints - _pointsDiscount;
 
   @override
   void initState() {
@@ -158,6 +172,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     setState(() => _isProcessing = true);
     final changedPrices = <String, int>{};
+    // Dikunci di awal: saldo dompet berubah begitu pesanan tersimpan.
+    final pointsUsed = _pointsUsed;
+    final pointsDiscount = _pointsDiscount;
+    final grandTotal = _grandTotal;
 
     try {
       final firestore = FirebaseFirestore.instance;
@@ -208,7 +226,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               'Keranjang telah diperbarui, silakan periksa kembali.';
         }
 
-        // 2. Kurangi stok semua produk
+        final walletRef = ref.read(pointsRepositoryProvider).walletRef(user.uid);
+        if (pointsUsed > 0) {
+          final wallet =
+              PointsWallet.fromMap((await transaction.get(walletRef)).data());
+          if (wallet.balance < pointsUsed) {
+            throw 'Saldo poin sudah berubah. Silakan periksa kembali.';
+          }
+        }
+
+        // 2. Kurangi stok semua produk dan poin yang dipakai
+        if (pointsUsed > 0) {
+          transaction.update(walletRef, {
+            'pointsSpent': FieldValue.increment(pointsUsed),
+            'lastOrderId': orderRef.id,
+          });
+        }
         for (final entry in productUpdates.entries) {
           transaction.update(entry.key, {
             ...entry.value,
@@ -244,7 +277,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           'shippingAddress': _addressCtrl.text.trim(),
           if (_selectedLatitude != null) 'latitude': _selectedLatitude,
           if (_selectedLongitude != null) 'longitude': _selectedLongitude,
-          'totalAmount': _grandTotal,
+          'totalAmount': grandTotal,
+          if (pointsUsed > 0) 'pointsUsed': pointsUsed,
+          if (pointsUsed > 0) 'pointsDiscount': pointsDiscount,
           'status': 'Menunggu Pembayaran',
           'variantStockTracked': true,
           'createdAt': FieldValue.serverTimestamp(),
@@ -281,7 +316,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       try {
         final snap = await ref.read(midtransServiceProvider).createSnapTransaction(
               orderId: orderNumber,
-              grossAmount: _grandTotal,
+              grossAmount: grandTotal,
+              pointsDiscount: pointsDiscount,
               items: widget.cartItems,
               shippingCost: _shippingCost,
               shippingMethod: _shippingMethod,
@@ -299,7 +335,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               to: customerEmail,
               customerName: customerName,
               orderNumber: orderNumber,
-              totalAmount: _grandTotal,
+              totalAmount: grandTotal,
               shippingMethod: _shippingMethod,
               paymentUrl: snap.redirectUrl,
             );
@@ -346,7 +382,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 to: customerEmail,
                 customerName: customerName,
                 orderNumber: orderNumber,
-                totalAmount: _grandTotal,
+                totalAmount: grandTotal,
                 paymentMethod: paymentResult.paymentType,
                 paymentUrl: snap.redirectUrl,
               );
@@ -395,6 +431,9 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final wallet =
+        ref.watch(pointsWalletProvider).value ?? const PointsWallet();
+
     return Scaffold(
       appBar: AppBar(title: const Text('Checkout Transaksi')),
       body: SafeArea(
@@ -696,7 +735,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
                       const SizedBox(height: 24),
 
-                      // 4. Rincian Pembayaran
+                      // 4. Tukar poin dari game
+                      PointsRedeemTile(
+                        balance: wallet.balance,
+                        redeemable: _redeemablePoints,
+                        value: _usePoints && _redeemablePoints > 0,
+                        onChanged: _isProcessing
+                            ? null
+                            : (value) => setState(() => _usePoints = value),
+                      ),
+
+                      const SizedBox(height: 24),
+
+                      // 5. Rincian Pembayaran
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
@@ -721,6 +772,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                                 Text(_shippingCost.toRupiah(), style: const TextStyle(fontWeight: FontWeight.w600)),
                               ],
                             ),
+                            if (_pointsDiscount > 0) ...[
+                              const SizedBox(height: 8),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Potongan $_pointsUsed poin', style: const TextStyle(color: DigiTheme.inkSecondary)),
+                                  Text(
+                                    '-${_pointsDiscount.toRupiah()}',
+                                    style: const TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF067647)),
+                                  ),
+                                ],
+                              ),
+                            ],
                             const Divider(height: 20, color: DigiTheme.borderSubtle),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,

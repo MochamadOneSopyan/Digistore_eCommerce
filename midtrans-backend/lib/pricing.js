@@ -1,6 +1,9 @@
 // Aturan harga dan ongkir. Harus sama dengan ProductModel dan ShippingService
 // di aplikasi Flutter.
 
+/** Nilai satu poin game dalam rupiah; sama dengan PointsWallet di aplikasi. */
+const RUPIAH_PER_POINT = 1;
+
 const ORIGIN = { lat: -6.175392, lng: 106.827153 };
 
 const COURIERS = {
@@ -66,4 +69,14 @@ function shippingCost(courierCode, lat, lng) {
   return Math.min(Math.max(rounded, courier.base), courier.max);
 }
 
-module.exports = { unitPrice, shippingCost };
+/** Potongan poin sebuah pesanan, atau null jika datanya tidak masuk akal. */
+function pointsDiscount(order) {
+  const used = order.pointsUsed ?? 0;
+  const discount = order.pointsDiscount ?? 0;
+  if (!Number.isInteger(used) || used < 0 || discount !== used * RUPIAH_PER_POINT) {
+    return null;
+  }
+  return discount;
+}
+
+module.exports = { unitPrice, shippingCost, pointsDiscount };

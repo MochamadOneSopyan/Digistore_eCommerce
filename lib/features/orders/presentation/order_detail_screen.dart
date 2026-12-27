@@ -503,6 +503,29 @@ class OrderDetailScreen extends ConsumerWidget {
                   );
                 }),
                 const Divider(height: 20, color: DigiTheme.borderSubtle),
+                if (order.pointsDiscount > 0) ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Potongan ${order.pointsUsed} poin',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: DigiTheme.inkSecondary,
+                        ),
+                      ),
+                      Text(
+                        '-${order.pointsDiscount.toRupiah()}',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF067647),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

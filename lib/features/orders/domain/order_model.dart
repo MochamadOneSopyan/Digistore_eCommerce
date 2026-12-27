@@ -60,6 +60,10 @@ class OrderModel {
   final double? latitude;
   final double? longitude;
   final int totalAmount;
+
+  /// Poin game yang dipakai dan nilai potongannya dalam rupiah.
+  final int pointsUsed;
+  final int pointsDiscount;
   final String status;
   final String? paymentUrl;
   final String? paymentMethod;
@@ -87,6 +91,8 @@ class OrderModel {
     this.latitude,
     this.longitude,
     required this.totalAmount,
+    this.pointsUsed = 0,
+    this.pointsDiscount = 0,
     required this.status,
     this.paymentUrl,
     this.paymentMethod,
@@ -173,6 +179,8 @@ class OrderModel {
       latitude: (map['latitude'] as num?)?.toDouble(),
       longitude: (map['longitude'] as num?)?.toDouble(),
       totalAmount: (map['totalAmount'] as num?)?.toInt() ?? 0,
+      pointsUsed: (map['pointsUsed'] as num?)?.toInt() ?? 0,
+      pointsDiscount: (map['pointsDiscount'] as num?)?.toInt() ?? 0,
       status: map['status'] as String? ?? 'Menunggu Pembayaran',
       paymentUrl: map['paymentUrl'] as String?,
       paymentMethod: map['paymentMethod'] as String?,
@@ -201,6 +209,8 @@ class OrderModel {
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
       'totalAmount': totalAmount,
+      if (pointsUsed > 0) 'pointsUsed': pointsUsed,
+      if (pointsDiscount > 0) 'pointsDiscount': pointsDiscount,
       'status': status,
       if (paymentUrl != null) 'paymentUrl': paymentUrl,
       if (paymentMethod != null) 'paymentMethod': paymentMethod,

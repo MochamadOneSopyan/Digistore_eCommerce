@@ -8,6 +8,7 @@ import 'package:digistore/features/home/presentation/home_screen.dart';
 import 'package:digistore/features/orders/data/order_repository.dart';
 import 'package:digistore/features/orders/presentation/order_tracking_screen.dart';
 import 'package:digistore/features/profile/presentation/profile_screen.dart';
+import 'package:digistore/features/rewards/data/points_repository.dart';
 
 class MainNavigationScreen extends ConsumerStatefulWidget {
   const MainNavigationScreen({super.key});
@@ -41,7 +42,11 @@ class _MainNavigationScreenState extends ConsumerState<MainNavigationScreen> {
           const HomeScreen(),
           CartScreen(onExploreProducts: () => _switchTab(0)),
           const OrderTrackingScreen(),
-          SurvivalGameScreen(isActive: _currentIndex == 3),
+          SurvivalGameScreen(
+            isActive: _currentIndex == 3,
+            wallet: ref.watch(pointsWalletProvider).value,
+            recorder: ref.watch(playTimeRecorderProvider),
+          ),
           ProfileScreen(onSwitchTab: _switchTab),
         ],
       ),

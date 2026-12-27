@@ -85,7 +85,9 @@ Versi Dokumen: `1.0.0` (sesuai aplikasi DigiStore `v1.0.0+1`)
 ### 5.5 Memainkan Mini-Game Survival Squad
 1. Buka tab **Game**.
 2. Tekan **Mulai Bertahan**.
-3. Geser layar kiri-kanan (atau miringkan perangkat jika gyroscope aktif) untuk mengarahkan pasukan melewati gerbang biru (`+` / `×`), menembak gerbang merah agar berubah menjadi biru, menghancurkan barel *upgrade* senjata, dan bertahan dari zombie hingga waktu habis.
+3. Ketuk sisi kiri atau kanan layar (atau miringkan perangkat jika gyroscope aktif) untuk memindahkan pasukan ke jalur kiri atau kanan, melewati gerbang biru (`+` / `×`), menembak gerbang merah agar berubah menjadi biru, menghancurkan barel *upgrade* senjata, dan bertahan dari zombie hingga waktu habis.
+4. Waktu bermain dijumlahkan dari semua permainan. Setiap 60 menit Anda mendapat 10 poin. Saldo poin terlihat di layar awal game dan di tab **Saya**.
+5. Saat checkout, nyalakan **Tukar Poin Game** untuk memotong tagihan (1 poin = Rp1, sisa tagihan minimal Rp10.000). Poin kembali jika pesanan dibatalkan.
 
 > `[Screenshot: Mini-Game Last War: Survival Squad]`
 
